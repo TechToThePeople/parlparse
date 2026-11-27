@@ -614,7 +614,13 @@ async function processDate(date, stats) {
         SECRET: "SECRET",
       };
       const resultMethod = RESULT_METHOD[voting.$ && voting.$.resultType];
-      if (resultMethod && row.method !== resultMethod)
+      // result="LAPSED"/"WITHDRAWN" with resultType="ROLL_CALL" is a request that
+      // was never held: no method, the outcome says why
+      const result = String((voting.$ && voting.$.result) || "");
+      const unheld = /^(LAPSED|WITHDRAWN)$/i.test(result);
+      if (unheld) {
+        if (row.method) update.method = null;
+      } else if (resultMethod && row.method !== resultMethod)
         update.method = resultMethod;
 
       // A vote whose row carries only a date gets the time of its own timestamp

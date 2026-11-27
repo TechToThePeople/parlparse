@@ -424,13 +424,16 @@ async function processDate(dateStr) {
     const outcome =
       String(dec.decision_outcome || "").replace("def/ep-statuses/", "") ||
       null;
+    // LAPSED and WITHDRAWN mean the vote was never taken: a method would say how
+    // a vote was held that never happened
+    const held = !/^(LAPSED|WITHDRAWN)$/i.test(outcome || "");
 
     const row = {
       id,
       date: dateStr,
       name: title,
       ref: cleanRef(docRef) || null,
-      method,
+      method: held ? method : null,
       outcome,
       requested_by: requestedBy,
       doc_ref: cleanRef(detailedRef) || null,

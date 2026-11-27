@@ -412,9 +412,19 @@ re-imports a partial vote. A date whose file is already cached is imported too �
 it used to return before that step, so any date downloaded but not imported kept
 its votes empty (303 roll-calls were affected).
 
-A roll-call vote can still have no per-MEP rows: `outcome = 'LAPSED'` (the
-amendment was never put to the vote) or `'WITHDRAWN'` — 398 of the 6,905. One more,
-172953, is simply absent from the RCV document although the VOT reports its counts.
+A vote with `outcome = 'LAPSED'` (the amendment was never put to the ballot —
+superseded, or the text it amended fell first) or `'WITHDRAWN'` (the group pulled
+its request) has **no method at all**: `rollcalls.method` is NULL for the 425 roll
+calls in that family, because the RCV document only lists votes that happened —
+no entry, no counts, no closing time, no per-MEP rows. The VOT confirms it
+(`result="LAPSED" resultType="ROLL_CALL"` is a request, not an event), and
+`openapi/decisions.js` / `openapi/vot-xml.js` now keep the column empty for those
+outcomes. `openapi/update.js` therefore counts 6,686 RCV rather than 7,111.
+
+The 1,453 lapsed hand-vote requests still carry `method = 'HAND'`; same argument,
+different pass (they were never in a results document either).
+
+One more, 172953, is simply absent from the RCV document although the VOT reports its counts.
 
 ## The procedure behind a report (`procedures`)
 
