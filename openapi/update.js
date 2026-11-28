@@ -353,6 +353,11 @@ async function sync(rows) {
         changed.positions += r.positions || 0;
       }
     }
+    // <Intentions> corrections: they are in the document we already have, so this
+    // costs a local parse and nothing else
+    await step("rcv --corrections", () =>
+      rcv.run({ _: [date], corrections: true })
+    );
     if (row.docs.ATT === "new") {
       const r = await step("att", () => att.run({ _: [date], force: true }));
       if (r) changed.attended += r.attended || 0;

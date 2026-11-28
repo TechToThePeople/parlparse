@@ -426,6 +426,36 @@ different pass (they were never in a results document either).
 
 One more, 172953, is simply absent from the RCV document although the VOT reports its counts.
 
+**Corrections (`positions.correction`).** An RCV document carries `<Intentions>`
+blocks beside the results: members whose vote was corrected after the count
+(`<Intentions.Result.For><Member.Name …>Metz</Member.Name>`). 249 cached documents
+hold 5,751 such blocks, 8,509 corrected positions in all. `lib/rollcall.js` applies
+them once the result lists of that vote are written — the corrected member is often
+*absent* from those lists, so the correction is the only record of the vote and has
+to be inserted, not patched:
+
+- `position` is what the machine recorded (`abstention` for Metz on 200575);
+- `correction` is what the EP corrected it to (`for`) — 7,345 of the 8,509 differ;
+  the other 1,164 exist only because of the correction and carry the same value in
+  both columns;
+- `eugroup` comes from the member's other rows (the `<Intentions>` block names no
+  group); 589 are still empty for members with no other row in the database.
+
+```sh
+node openapi/rcv.js --corrections            # every cached document
+node openapi/rcv.js --corrections --date 2026-11-24
+```
+
+It reads the cached XML and touches no result, so it is safe to re-run; `update.js`
+does it for each sitting it imports.
+
+```sql
+-- one corrected vote: what the machine said, what the EP corrected it to
+SELECT p.rollcall, r.name, p.mep_vote, p.position, p.correction, p.eugroup
+  FROM positions p JOIN rollcalls r ON r.id = p.rollcall
+ WHERE p.rollcall = 200575 AND p.mep_vote = 193292;   -- Metz, abstention → for
+```
+
 ## The procedure behind a report (`procedures`)
 
 A report is one step of a procedure; the EP open data publishes the whole chain
