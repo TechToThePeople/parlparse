@@ -802,6 +802,22 @@ run uses it: only a report with **nothing** saved is fetched (its page lists the
 documents), so re-running after a parser fix touches the network not at all.
 `--force` ignores the saved markdown and downloads again.
 
+**Very long amendments are summarised, not quoted.** A provisional agreement's
+amendment is the whole amended text, and a block vote joins dozens of amendments —
+both land in `rollcall_texts` as 2,500–4,000 characters of raw legalese (the first
+2,500 characters of a 131 KB consolidated directive for `Am 401` of
+`A10-0197/2025`). `ai/oeil.js --amendments` runs the same model with a different
+prompt (`ai/prompt/amendment.md`), which gets the report's title and plain-language
+summary for context and writes one paragraph plus three bullets into the vote's
+`rollcall_texts.text`. The row keeps `kind='amendment'` and flips `source` to
+`summary`, so a model-written text is never mistaken for a verbatim quote:
+
+```sh
+node ai/oeil.js --amendments --limit 20      # 2,500+ char texts, newest first
+```
+
+`openapi/update.js` runs it after `ai/amendments`, capped by `--ai-max-doc`.
+
 **Paragraphs (`ai/split.js`).** The resolution's paragraphs are the `1, 2, 3 …`
 run **after the first body heading**, where the body heading is
 

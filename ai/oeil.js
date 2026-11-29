@@ -56,6 +56,9 @@ const PRICE_OUT = 0.6;
 // the model takes 1M tokens (~2.5M characters), so only very long reports are
 // chunked at all
 const CHUNK = 600000;
+// an amendment text at or past this length is a whole amended text or a block
+// vote, both of which read better as a summary than as raw legalese
+const AMENDMENT_SUMMARY_MIN = 2500;
 
 const argv = minimist(process.argv.slice(2), {
   boolean: [
@@ -67,6 +70,7 @@ const argv = minimist(process.argv.slice(2), {
     "attach",
     "report",
     "motions",
+    "amendments",
     "cards",
     "help",
   ],
@@ -96,6 +100,8 @@ Usage: node ai/oeil.js [<reference> | --all] [options]
   --no-cards   do not rebuild the cards of the sittings a summary lands on
   --report     only the A/B/RC reports (the default with --motions)
   --motions    only the individual motions (B10-… tabled by a group)
+  --amendments summarise the very long amendment texts (a provisional agreement
+               or a block vote: 2,500+ chars), one paragraph and three bullets
   --help, -h   this text
 
 Needs DEEPSEEK_API_KEY, read from the environment or from .env in the repo root.
@@ -840,6 +846,114 @@ async function runList(list, model, attach) {
  * votes that arrived since they were written (--no-attach skips it).
  */
 /**
+ * A long amendment text — a provisional agreement is the whole amended text, a
+ * block vote is several amendments joined — reads better as a summary than as
+ * raw legalese. Same model, same chunking, different prompt: the report's title
+ * and plain-language summary give the context, the amendment stays the subject.
+ */
+async function amendmentContext(reference) {
+  const row = await db("reports")
+    .where("reference", reference)
+    .first("title", "headline", "lead", "summary");
+  if (!row) return { title: "", summary: "" };
+  return {
+    title: row.headline || row.title || "",
+    summary: [row.lead, row.summary].filter(Boolean).join(" ") || "",
+  };
+}
+
+async function amendmentQueue() {
+  const days = Array.isArray(argv.dates)
+    ? argv.dates
+    : argv.dates
+    ? [argv.dates]
+    : [];
+  const scoped = days.length
+    ? ` AND substr(r.date, 1, 10) IN (${days.map(() => "?").join(", ")})`
+    : "";
+  return db.raw(
+    `SELECT t.rollcall, t.text, t.chars, r.name, r.ref, r.date
+       FROM rollcall_texts t
+       JOIN rollcalls r ON r.id = t.rollcall
+      WHERE t.kind = 'amendment'
+        AND t.source <> 'summary'
+        AND t.chars >= ${AMENDMENT_SUMMARY_MIN}
+        ${scoped}
+      ORDER BY r.date DESC, r.id DESC`,
+    days
+  );
+}
+
+function amendmentPrompt(text, context) {
+  return fill(promptFile("amendment"), {
+    title: context.title,
+    summary: context.summary,
+    text,
+  });
+}
+
+async function summariseAmendments() {
+  const budget = aiBudget();
+  let spent = 0;
+  let list = await amendmentQueue();
+  if (argv.limit) list = list.slice(0, Number(argv.limit));
+  console.log(
+    `\n🧪 ${list.length} long amendment text(s), model ${
+      argv.ai ? argv.model || MODEL : "(none, --no-ai)"
+    }`
+  );
+  for (const [i, row] of list.entries()) {
+    console.log(`\n▸ [${i + 1}/${list.length}] ${row.name}`);
+    try {
+      if (!argv.ai) continue;
+      if (spent >= budget) {
+        stats.skipped++;
+        continue;
+      }
+      spent++;
+      const context = await amendmentContext(row.ref);
+      const parts = chunks(row.text, CHUNK);
+      let answer;
+      if (parts.length === 1) {
+        answer = await complete(amendmentPrompt(row.text, context), {
+          model: argv.model || MODEL,
+        });
+      } else {
+        console.log(`   ✂️  ${parts.length} chunks`);
+        const partial = [];
+        for (let j = 0; j < parts.length; j++)
+          partial.push(
+            await complete(chunkPrompt(parts[j], j, parts.length), {
+              model: argv.model || MODEL,
+              maxTokens: 200,
+            })
+          );
+        answer = await complete(mergePrompt(partial, context.title), {
+          model: argv.model || MODEL,
+        });
+      }
+      answer = String(answer).trim();
+      await db("rollcall_texts").where("rollcall", row.rollcall).update({
+        text: answer,
+        chars: answer.length,
+        // the row no longer holds the amendment: it holds a summary of it,
+        // and the vote page renders a summary as prose and bullets rather
+        // than as a quote under the amendment's section heading
+        kind: "summary",
+        section: null,
+        source: "summary",
+        updated_at: new Date().toISOString(),
+      });
+      stats.summaries++;
+    } catch (e) {
+      stats.failed++;
+      console.warn(`   ⚠️  ${row.name}: ${e.message}`);
+      if (/^DeepSeek (401|402)/.test(e.message)) process.exit(1);
+    }
+  }
+}
+
+/**
  * The vote page reads a card file, not the database: a summary that only reached
  * rollcall_texts does not show until `cards.js` rewrites the card of that sitting.
  */
@@ -850,7 +964,7 @@ async function refreshCards(since) {
     await db.raw(
       `SELECT DISTINCT substr(r.date, 1, 10) AS d
          FROM rollcall_texts t JOIN rollcalls r ON r.id = t.rollcall
-        WHERE t.kind = 'summary' AND t.updated_at >= ?`,
+        WHERE t.updated_at >= ?`,
       [since]
     )
   ).map((row) => row.d);
@@ -907,6 +1021,13 @@ async function main() {
         await storeMotionVotes(reference, summary);
       }
     );
+    await finish();
+    return;
+  }
+
+  // --amendments: summarise the very long amendment texts only
+  if (argv.amendments) {
+    await summariseAmendments();
     await finish();
     return;
   }

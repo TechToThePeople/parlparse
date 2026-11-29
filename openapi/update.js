@@ -423,13 +423,14 @@ async function derive(dates, { network = true, force = false, changed } = {}) {
   console.log("\n→ derived files");
   // only now: the agenda of the next sittings, the report rows (and their
   // procedure/subjects), the CSVs, the cards of those dates and the SQL aggregates
+  // summaries for the reports that have none yet, at most ai-max-doc of them —
+  // shared with the amendment-summary step below
+  const aiMax = Number(lastOf(argv["ai-max-doc"]));
   if (!network) {
     console.log("   · agenda --upcoming, report.js, ai/oeil skipped (--local)");
   } else {
     await step("agenda --upcoming", () => agenda.run({ upcoming: true }));
     await step("report.js", () => report.run({}));
-    // summaries for the reports that have none yet, at most ai-max-doc of them
-    const aiMax = Number(lastOf(argv["ai-max-doc"]));
     // --force is this script's flag (rebuild the derived files); the children read
     // their own argv from the same command line, and --force there means
     // "download and summarise again" — a 17-minute run for nothing
@@ -447,6 +448,11 @@ async function derive(dates, { network = true, force = false, changed } = {}) {
   // --local keeps to the cached range documents: nothing is downloaded
   await step("ai/amendments", () =>
     amendments.run({ limit: network ? 20 : 0, dates, force: false })
+  );
+  // a provisional agreement or a block vote is 2,500+ chars of raw legalese:
+  // the same model writes a paragraph and three bullets instead
+  await step("ai/amendments --summary", () =>
+    oeil.run({ amendments: true, "ai-max-doc": String(aiMax), dates })
   );
   await step("csv.js", () => csvBuilder.run());
   for (const date of dates)
