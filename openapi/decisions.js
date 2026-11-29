@@ -436,6 +436,9 @@ async function processDate(dateStr) {
       method: held ? method : null,
       outcome,
       requested_by: requestedBy,
+      // the same value is who tabled the text, which requested_by stops being
+      // once the remarks name a group that asked for the vote
+      tabled_by: requestedBy,
       doc_ref: cleanRef(detailedRef) || null,
       vote_type: voteType,
       for: dec.number_of_votes_favor ?? null,
@@ -455,6 +458,7 @@ async function processDate(dateStr) {
         .update({
           method: row.method,
           requested_by: row.requested_by,
+          tabled_by: row.tabled_by ?? existing.tabled_by ?? null,
           doc_ref: row.doc_ref,
           vote_type: row.vote_type,
           attendees: row.attendees,

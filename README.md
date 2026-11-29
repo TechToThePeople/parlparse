@@ -195,11 +195,24 @@ A summary has a fixed shape, because two readers depend on it:
 - three bullets: what changes, who it affects, what happens next
 ```
 
-`reports.summary` and `data/content/summary/<ref>.md` keep that structure. The
-text attached to the votes (`rollcall_texts.kind = 'summary'`) has the `#`/`##`
-markers stripped: a vote page renders line by line and would show them literally.
-The model sometimes writes the description as a bare paragraph, so
-`normaliseSummary()` puts the `##` back before the file is written.
+The file `data/content/summary/<ref>.md` keeps that markdown whole. In the
+database the two headings become their own columns, because `reports.title` is the
+EP's own title and must stay that:
+
+| column | what |
+| --- | --- |
+| `reports.headline` | the `# ` line, one sentence |
+| `reports.lead` | the `## ` line — the description a page or a card can use |
+| `reports.summary` | the rest (the bullets) |
+
+A summary written before the headings existed has neither and is stored whole, as
+it was: the split applies to what is generated from now on, no backfill.
+
+The text attached to the votes (`rollcall_texts.kind = 'summary'`) is those three
+parts put back together without the `#`/`##` markers: a vote page renders line by
+line and would show them literally. The model sometimes writes the description as a
+bare paragraph, so `normaliseSummary()` puts the `##` back before the file is
+written.
 
 The prompts are files, not string literals: `ai/prompt/system.md`, `summary.md`,
 `chunk.md` (one part of a long document) and `merge.md` (the parts joined), with
@@ -208,7 +221,18 @@ only reaches the summaries already on disk with `--force-ai <ref>`.
 
 A `C10-*` reference is a Commission proposal (`C10-0258/2026`). The OpenAPI has no
 record of it — `C-10-2026-0258` answers 404 — but the EP hosts the COM document
-under RegData, and the WAF-guarded session reads it:
+under RegData, and the WAF-guarded session reads it.
+
+**The C-number is not the COM number.** `C10-0258/2026` is COM(2026)0569, while
+COM(2026)0258 is a different document (Poland's recovery plan) — Parliament's
+receipt sequence and the Commission's sequence are independent, and they almost
+never coincide. The pairing lives in the VOT label
+(`… (COM(2026)0569 – C10-0258/2026 – 2026/0325(COD)) …`), which
+`ai/oeil.js`'s `commissionFile()` reads from the cached VOT XML; it never
+derives the COM from the C-number. A C10 with no VOT label is left unsolved, not
+guessed — the one known case is `C10-0178/2026`, a Council second-reading position
+(`11261/1/2026`, the ePrivacy child-abuse derogation) whose document is not a COM
+and is not fetched yet.
 
 ```
 ai/oeil.js: C10-0258/2026

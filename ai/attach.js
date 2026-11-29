@@ -65,9 +65,19 @@ async function attachReference(reference, summary) {
  * Every summary we have, against every vote that should carry it.
  */
 async function attachAll({ dates = null } = {}) {
+  // the vote page wants the whole summary back: the headline and lead live in their
+  // own columns since the split, the bullets in `summary`
   const summaries = await db("reports")
     .whereNotNull("summary")
-    .select("reference", "summary", "url");
+    .select("reference", "summary", "headline", "lead", "url")
+    .then((rows) =>
+      rows.map((row) => ({
+        ...row,
+        summary: [row.headline, row.lead, row.summary]
+          .filter(Boolean)
+          .join("\n\n"),
+      }))
+    );
   const byRef = new Map(summaries.map((row) => [row.reference, row]));
   const references = [...byRef.keys()];
 

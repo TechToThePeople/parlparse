@@ -48,6 +48,27 @@ Data flow: document → importer → `rollcalls`/`positions` (the truth) →
 `rollcall_texts`/`reports.summary` (what it was about) → `sql/` aggregates →
 `data/*.csv` + `../10/cards/*.json` → the site.
 
+### Document headline and lead
+
+`reports.headline` and `reports.lead` are what the site shows when a reader picks
+the plain-language reading of a document; `reports.title` and `procedures.title`
+stay the official pair, and the site's `<title>`, JSON-LD `headline` and every
+table keep those. The contract the site relies on:
+
+- **both columns or neither.** A document with a headline but no lead (or the
+  other way round) is served in legalese, with "Only official text available
+  yet" next to the switch. No partial states.
+- `headline` is one sentence-case line, at most ~80 characters, no trailing full
+  stop; it becomes an `<h1>` and a social-preview title, so it has to stand
+  alone without the lead.
+- `lead` is one sentence, at most ~200 characters, that says what the document
+  would do — it replaces the procedure title in the meta row, so it is read in a
+  line of small text next to the reference, not as a standfirst paragraph.
+- both are English, generated from the same source as `summary`, and describe
+  the document, not the vote or the procedure.
+- the site reads them at build time only: a new value shows up in the next
+  build, there is no runtime call.
+
 Where to read more: `README.md` (the full story, section per feature),
 `openapi/README.md` (the scripts), `openapi/SQL.md` (every column and its
 provenance), `openapi/doc.md` (the controlled vocabularies).

@@ -6,16 +6,20 @@ The title we already hold for it: "{{title}}"
 
 Answer in this order.
 
-# <a title of at most 12 words>
+# <a title of at most 10 words, sentence case>
 
-Only when the title above is not already the one you would write; otherwise leave
-it out and start with the description.
+Make the subject the topic or the measure, not the institution; use "MEPs" only
+when the text has no measure to name, and prefer the object even then ("Calls to
+free imprisoned Uyghurs", not "MEPs urge China to free…"). Keep one specific
+anchor: the country, the person, the law or one figure. Only when the official
+title above is not already the one you would write; otherwise leave it out and
+start with the description.
 
-## <the description, 60 to 90 words>
+## <one sentence, at most 200 characters>
 
-The line starts with "## " — a heading. One paragraph, plain prose, on what it changes or what it asks for. It is used as
-the page description, so it has to stand alone: no "this text", no reference to
-the title.
+The line starts with "## " — a heading, and everything after the two hashes is
+the description. It is the page description, so it has to stand alone: no "this
+text", no reference to the title.
 
 Then three bullet points of at most 20 words each: what concretely changes, who it
 affects, what happens next. Do not invent facts.

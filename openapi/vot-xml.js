@@ -36,7 +36,7 @@ const minimist = require("minimist");
 const { parseStringPromise } = require("xml2js");
 const db = require("../lib/db");
 const { toRules } = require("../lib/markdown");
-const { TERM, fetchDocumentById } = require("./lib");
+const { TERM, fetchDocumentById, normalizeRequestedBy } = require("./lib");
 const { parseMentions, votingKeys, mentionMatches } = require("./remarks");
 
 const VOT_DIR = path.resolve(__dirname, "..", "data", "VOT");
@@ -391,6 +391,34 @@ function requesters(voting, remarks) {
   return { groups, separate };
 }
 
+// The political groups a voting can be tabled by, as amendmentAuthor spells
+// them in the VOT XML (English names and the EP's own codes).
+const TABLING_GROUPS = new Set([
+  "The Left",
+  "GUE/NGL",
+  "S&D",
+  "S-D",
+  "Renew",
+  "Greens/EFA",
+  "Verts/ALE",
+  "EPP",
+  "PPE",
+  "ECR",
+  "Patriots",
+  "PfE",
+  "ESN",
+  "NA",
+  "NI",
+]);
+
+/** "PPE\nECR" -> "PPE, ECR"; null when the author names no political group. */
+function tablingGroups(voting) {
+  const raw = normalizeRequestedBy(txt(voting.amendmentAuthor));
+  if (!raw) return null;
+  const groups = raw.split(", ").filter((group) => TABLING_GROUPS.has(group));
+  return groups.length ? groups.join(", ").slice(0, 255) : null;
+}
+
 /** The `rcv/value` marker:/** The `rcv/value` marker: "RCV", "EV", "sep", "split", "2/RCV", … */
 function voteRequest(voting) {
   const rcv = voting.rcv && voting.rcv[0];
@@ -702,6 +730,11 @@ async function processDate(date, stats) {
         if (row.requested_source !== "remarks")
           update.requested_source = "remarks";
       }
+      // who tabled the text: amendmentAuthor names the groups that did
+      // ("PPE, ECR, ESN"), where "original text", "committee" or "MEPs" is
+      // not a tabler at all
+      const tabledBy = tablingGroups(voting);
+      if (tabledBy && row.tabled_by !== tabledBy) update.tabled_by = tabledBy;
 
       // the voting's own label often names the document it amends; the annual
       // budget has none, its block title gives "budget-<year>"

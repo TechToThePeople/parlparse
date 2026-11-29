@@ -67,6 +67,7 @@ const argv = minimist(process.argv.slice(2), {
     "attach",
     "report",
     "motions",
+    "cards",
     "help",
   ],
   string: ["model", "ai-max-doc"],
@@ -75,7 +76,7 @@ const argv = minimist(process.argv.slice(2), {
   alias: { h: "help", a: "all", n: "limit", "force-ai": "forceAi" },
   // every step on by default; --no-fetch / --no-ai / --no-attach turn one off.
   // A summary nobody can read is a summary nobody needs, so attach always runs.
-  default: { fetch: true, ai: true, attach: true },
+  default: { fetch: true, ai: true, attach: true, cards: false },
 });
 
 if (require.main === module && argv.help) {
@@ -92,6 +93,7 @@ Usage: node ai/oeil.js [<reference> | --all] [options]
   --no-fetch   use the markdown on disk only, download nothing
   --no-ai      stop before DeepSeek: fetch and convert, no tokens
   --no-attach  skip the attach pass that ends the run
+  --no-cards   do not rebuild the cards of the sittings a summary lands on
   --report     only the A/B/RC reports (the default with --motions)
   --motions    only the individual motions (B10-… tabled by a group)
   --help, -h   this text
@@ -127,6 +129,39 @@ function eliId(reference) {
   // RC-B10-… is published as RC-10-…: no B, the term takes its place
   if (m[1]) return `RC-${m[3]}-${m[5]}-${m[4]}`;
   return `${m[2]}-${m[3]}-${m[5]}-${m[4]}`;
+}
+
+/**
+ * `A10-0164_2025` is the file name, not the reference: the database keys
+ * `reports.reference` on `A10-0164/2025`. Typing the underscore form used to
+ * create a second reports row that nothing could join on, and attach nothing.
+ */
+/**
+ * Accept a reference in any of its three spellings and return the database form
+ * (`A10-0164/2025`):
+ *
+ *   A10-0164/2025    the reports.reference key, already normal
+ *   A10-0164_2025    the summary-file name (underscores for slashes)
+ *   A-10-2025-0164   the doceo/ELI slug; RC-10-2025-0146 for a joint motion
+ */
+function normaliseReference(reference) {
+  const raw = String(reference || "").trim();
+  if (!raw) return raw;
+
+  // doceo slug, letter form: A-10-2025-0164, B-10-2024-0007, C-10-2026-0258
+  let m = raw.match(/^([ABC])-(\d+)-(\d{4})-(\d+)$/i);
+  if (m) return `${m[1].toUpperCase()}${m[2]}-${m[4]}/${m[3]}`;
+
+  // doceo slug, joint motion: RC-10-2025-0146 — no letter, the B is implicit
+  m = raw.match(/^RC-(\d+)-(\d{4})-(\d+)$/i);
+  if (m) return `RC-B${m[1]}-${m[3]}/${m[2]}`;
+
+  // summary-file form: A10-0164_2025 → A10-0164/2025 (REV kept)
+  const slashed = raw.replace(/_/g, "/");
+  if (/^(?:RC-)?[ABC]\d+-\d+\/\d{4}(?:\/REV\d+)?$/i.test(slashed))
+    return slashed;
+
+  return raw;
 }
 
 /** A10-0275/2026 → A10-0275_2026.md (the reference is the key everywhere). */
@@ -229,11 +264,44 @@ async function doceoFile(eli) {
  * no record of it — `C-10-2026-0258` answers 404 — but the EP hosts the COM
  * document itself under RegData, and the WAF-guarded session can read it.
  */
+/**
+ * A `C10-NNNN/YYYY` reference is a Commission proposal. The C-number is
+ * Parliament's receipt sequence and does **not** equal the COM number:
+ * "C10-0258/2026" is COM(2026)0569 (methane postponement), while COM(2026)0258 is
+ * a different document entirely (Poland's recovery plan). The only authoritative
+ * pairing is the VOT label: "… (COM(2026)0569 – C10-0258/2026 – 2026/0325(COD)) …".
+ */
+let comMap = null;
+function comMapping() {
+  if (comMap) return comMap;
+  comMap = new Map();
+  const dir = path.join(ROOT, "data", "VOT");
+  if (!fs.existsSync(dir)) return comMap;
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".xml"))) {
+    const xml = fs.readFileSync(path.join(dir, file), "utf8");
+    const re = /COM\((\d{4})\)\s*(\d{4})\s*[–-]\s*(C10-\d+\/\d{4})\s*[–-]\s*(\d{4}\/\d{4}\s*\([A-Z]+\))/g;
+    let m;
+    while ((m = re.exec(xml))) {
+      if (!comMap.has(m[3]))
+        comMap.set(m[3], {
+          com: `COM(${m[1]})${m[2]}`,
+          procedure: m[4].replace(/\s+/g, ""),
+        });
+    }
+  }
+  return comMap;
+}
+
 async function commissionFile(reference) {
-  const m = String(reference).match(/^(?:RC-)?C\d+-(\d{1,4})\/(\d{4})$/);
-  if (!m) return null;
-  const number = m[1].padStart(4, "0");
-  const year = m[2];
+  if (!/^(?:RC-)?C\d+-\d+\/\d{4}$/.test(reference)) return null;
+  const entry = comMapping().get(reference);
+  if (!entry) {
+    console.warn(`   ⚠️  ${reference}: no COM number in the cached VOT labels`);
+    return null;
+  }
+  const m = entry.com.match(/^COM\((\d{4})\)(\d{4})$/);
+  const year = m[1];
+  const number = m[2];
   const url =
     "https://www.europarl.europa.eu/RegData/docs_autres_institutions/" +
     `commission_europeenne/com/${year}/${number}/` +
@@ -241,7 +309,7 @@ async function commissionFile(reference) {
   fs.mkdirSync(TMP_DIR, { recursive: true });
   const dest = path.join(TMP_DIR, `COM_${year}_${number}_EN.pdf`);
   if (!fs.existsSync(dest)) {
-    console.log(`   ⬇️  COM(${year})${number} (a Commission proposal)…`);
+    console.log(`   ⬇️  ${entry.com} (a Commission proposal)…`);
     const res = await getWaf().downloadBuffer(url);
     if (res.status !== 200 || !res.buffer) return null;
     fs.writeFileSync(dest, res.buffer);
@@ -606,11 +674,51 @@ const storeMotionVotes = storeWholeTextVotes;
  * the row is created then, with nothing but the reference — `openapi/report.js`
  * fills title, date and creator later, since it looks for rows with no url.
  */
+/**
+ * `# headline` and `## lead` become their own columns: `reports.title` is the EP's
+ * own title and must stay that, and a page description is not the same thing as the
+ * bullets. `reports.summary` keeps the rest. A summary written before the headings
+ * existed has neither, and is stored whole, as it was.
+ */
+function splitSummary(text) {
+  const lines = String(text || "")
+    .trim()
+    .split("\n");
+  let headline = null;
+  let lead = null;
+  const rest = [];
+  for (const line of lines) {
+    const bare = line.trim();
+    if (!headline && /^#\s+/.test(bare)) {
+      headline = bare.replace(/^#\s+/, "").trim();
+      continue;
+    }
+    if (!lead && /^##\s+/.test(bare)) {
+      lead = clip(bare.replace(/^##\s+/, "").trim(), 200);
+      continue;
+    }
+    rest.push(line);
+  }
+  return { headline, lead, summary: rest.join("\n").trim() };
+}
+
+/** Cut a string at `max` characters without splitting the last word. */
+function clip(text, max) {
+  const value = String(text || "").trim();
+  if (value.length <= max) return value;
+  const cut = value.slice(0, max);
+  const at = cut.lastIndexOf(" ");
+  return (at > max * 0.6 ? cut.slice(0, at) : cut).trim();
+}
+
 async function storeSummary(reference, text, model) {
   const body = String(text || "").trim();
   if (!body) return;
+  const parts = splitSummary(body);
   const fields = {
-    summary: body,
+    headline: parts.headline,
+    lead: parts.lead,
+    summary: parts.summary || body,
     summary_model: model || MODEL,
     summary_at: new Date().toISOString(),
   };
@@ -731,10 +839,34 @@ async function runList(list, model, attach) {
  * End of a run: the cost line, then the summaries on disk are attached to the
  * votes that arrived since they were written (--no-attach skips it).
  */
+/**
+ * The vote page reads a card file, not the database: a summary that only reached
+ * rollcall_texts does not show until `cards.js` rewrites the card of that sitting.
+ */
+async function refreshCards(since) {
+  // --no-cards is argv.cards === false in minimist, not argv["no-cards"]
+  if (argv.cards === false) return;
+  const days = (
+    await db.raw(
+      `SELECT DISTINCT substr(r.date, 1, 10) AS d
+         FROM rollcall_texts t JOIN rollcalls r ON r.id = t.rollcall
+        WHERE t.kind = 'summary' AND t.updated_at >= ?`,
+      [since]
+    )
+  ).map((row) => row.d);
+  if (!days.length) return;
+  const cards = require("../cards.js");
+  for (const date of days) await cards.run({ date });
+  console.log(`🃏 ${days.length} sitting(s) recarded: ${days.join(" ")}`);
+}
+
 async function finish() {
   reportCost();
   if (argv.attach) await attachExisting();
+  await refreshCards(startedAt);
 }
+
+const startedAt = new Date(Date.now() - 5000).toISOString();
 
 async function main() {
   if (argv["attach-only"]) {
@@ -752,7 +884,7 @@ async function main() {
     argv.ai = false;
   }
   const model = argv.model || MODEL;
-  const inputs = argv._.filter(Boolean);
+  const inputs = argv._.filter(Boolean).map(normaliseReference);
 
   // explicit references: attach the summary both as a report (by ref) and as a
   // motion (by doc_ref), which is what one reference can be
