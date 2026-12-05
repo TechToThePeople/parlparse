@@ -34,6 +34,7 @@ const agenda = require("./agenda");
 const csvBuilder = require("../csv");
 const cards = require("../cards");
 const sqlRun = require("../sql/run");
+const gaps = require("../sql/gaps");
 const report = require("./report");
 const oeil = require("../ai/oeil");
 const split = require("../ai/split");
@@ -472,8 +473,12 @@ async function derive(dates, { network = true, force = false, changed } = {}) {
         changed.positions ||
         changed.attended ||
         changed.updated));
-  if (moved) await step("majority:csv", () => sqlRun.run());
-  else
+  if (moved) {
+    await step("majority:csv", () => sqlRun.run());
+    // where each MEP was missing from the votes of these sittings. Scoped: one
+    // sitting is 60 ms, the whole term 3 s, and this runs after every import.
+    await step("gaps", () => gaps.run({ dates }));
+  } else
     console.log(
       "   · majority:csv skipped (no new vote, position or attendance)"
     );
