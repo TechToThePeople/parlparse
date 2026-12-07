@@ -910,7 +910,7 @@ async function run(options = {}) {
   return main();
 }
 
-module.exports = { run, main, argv };
+module.exports = { run, main, argv, readRemarks, remarkTitle, remarkKey };
 
 if (require.main === module) {
   run()
