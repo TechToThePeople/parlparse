@@ -22,4 +22,6 @@ the description. It is the page description, so it has to stand alone: no "this
 text", no reference to the title.
 
 Then three bullet points of at most 20 words each: what concretely changes, who it
-affects, what happens next. Do not invent facts.
+affects, and one further concrete change. Never what happens next: no "next
+step", no later vote or deadline, and never "No next step stated." Do not invent
+facts.

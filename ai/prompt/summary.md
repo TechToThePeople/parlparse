@@ -38,8 +38,9 @@ Good titles: "EU Solidarity Fund aid for six 2023 floods" · "Imprisoned
    "National rules would…").
 
 4. Three bullets of at most 20 words each: what concretely changes, who is
-   affected, what happens next. If the text doesn't say what happens next,
-   write "No next step stated."
+   affected, and one further concrete change. Never say what happens next: no
+   "next step", no later vote or deadline, no "the Council must now decide",
+   and never "No next step stated." It is out of date within weeks.
 
 Use "MEPs" at most once in the title and the description combined, and at most
 once in the paragraph. Otherwise make the measure the subject: "Farms under 10

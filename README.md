@@ -192,8 +192,13 @@ A summary has a fixed shape, because two readers depend on it:
 ```markdown
 # a title of at most 12 words        (left out when it only repeats reports.title)
 ## the description, 60–90 words      (the page description; stands alone)
-- three bullets: what changes, who it affects, what happens next
+- three bullets: what changes, who it affects, one further concrete change
 ```
+
+The bullets never say what happens next: no "next step", no later vote or
+deadline. That line is wrong within weeks and reads as fact on a page nobody
+revisits. The 420 summaries written before this rule had theirs removed (the
+substantive part of a mixed bullet kept, `- No next step stated.` dropped).
 
 The file `data/content/summary/<ref>.md` keeps that markdown whole. In the
 database the two headings become their own columns, because `reports.title` is the
