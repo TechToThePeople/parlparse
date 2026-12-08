@@ -14,7 +14,8 @@ Write, in this order, nothing else:
 1. one paragraph of 40 to 70 words saying what this text would change or ask for,
    in words a citizen can follow;
 2. three bullets of at most 20 words each: what concretely changes, who it
-   affects, what happens next (or "No next step stated.").
+   affects, and one further concrete change. Never what happens next: no "next
+   step", no later vote or deadline, and never "No next step stated."
 
 No headline, no title line. Do not open with "This amendment", "This text" or
 "This report" — start with the substance. Use the report context only to orient

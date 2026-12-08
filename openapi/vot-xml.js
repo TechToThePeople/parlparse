@@ -217,6 +217,26 @@ function normaliseSubject(subject) {
 }
 
 /**
+ * A split-vote remark names the document it belongs to when the sitting splits
+ * the same item of two texts — 2024-11-28 splits § 2 of RC-B10-0173/2024 and
+ * § 2 of B10-0174/2024 — so its title is "§ 2 (B10-0174/2024)". The reference
+ * is part of the key, otherwise both parts read the same text (the first one).
+ */
+function remarkKey(subject, ref) {
+  const s = normaliseSubject(subject);
+  return ref ? `${s}|${String(ref).toUpperCase()}` : s;
+}
+
+/** "§ 2 (B10-0174/2024)" -> { subject: "§ 2", ref: "B10-0174/2024" }. */
+function remarkTitle(title) {
+  const m = String(title || "").match(
+    /^(.*\S)\s*\(((?:RC-)?[ABC]\d+-\d{4}\/\d{4})\)\s*$/i
+  );
+  if (!m) return { subject: normaliseSubject(title), ref: null };
+  return { subject: normaliseSubject(m[1]), ref: m[2] };
+}
+
+/**
  * Who asked, from one request node. The XML uses three shapes:
  *   <politicalGroups><label>The Left:</label><groups code="The Left"/>
  *   <splitTitle>Members:</splitTitle>          (split requests, individuals)
@@ -319,14 +339,15 @@ function readRemarks(vote) {
     const group = groupOf(note);
     const items = (note.items && note.items[0] && note.items[0].item) || [];
     for (const item of items) {
-      const subject = normaliseSubject(txt(item.title));
+      const { subject, ref } = remarkTitle(txt(item.title));
+      const key = remarkKey(subject, ref);
       const itemParts =
         (item.parts && item.parts[0] && item.parts[0].part) || [];
-      if (subject && itemParts.length && !parts.has(subject)) {
+      if (subject && itemParts.length && !parts.has(key)) {
         const values = itemParts.map((p) => txt(p.partValue).trim());
         const words = referredWords(values);
         parts.set(
-          subject,
+          key,
           new Map(
             values.map((v, i) => {
               const referred = REFERRED_WORDS.test(v) && words;
@@ -342,15 +363,15 @@ function readRemarks(vote) {
         );
       }
       if (!subject || !group) continue;
-      if (!splits.has(subject)) splits.set(subject, new Set());
-      splits.get(subject).add(group);
+      if (!splits.has(key)) splits.set(key, new Set());
+      splits.get(key).add(group);
     }
   }
   return { requests, splits, parts };
 }
 
 /** Groups that asked for this vote, from the block's remarks. */
-function requesters(voting, remarks) {
+function requesters(voting, remarks, votingRef = null) {
   const request = voteRequest(voting);
   const part = isSplitPart(request);
   const asked = /RCV|sep|split|\//.test(request);
@@ -383,9 +404,10 @@ function requesters(voting, remarks) {
     }
   }
   if (part) {
-    for (const group of remarks.splits.get(
-      normaliseSubject(txt(voting.amendmentSubject))
-    ) || [])
+    const subject = txt(voting.amendmentSubject);
+    for (const group of remarks.splits.get(remarkKey(subject, votingRef)) ||
+      remarks.splits.get(remarkKey(subject, null)) ||
+      [])
       add(group);
   }
   return { groups, separate };
@@ -453,12 +475,35 @@ function votingName(voting) {
   return txt(voting.title) || null;
 }
 
-/** Names coming from the French RCV XML, e.g. "Après le § 20 - Am 3". */
-function looksLikeRcvName(name) {
-  if (!name) return true;
-  return /^(Apr[èe]s|Avant|Consid[ée]rant|Paragraphe|Alin[ée]a|Amendement|Article|Annexe|Proposition|§)/i.test(
-    name
-  );
+/** The same name once the reference, the dashes and the case are out of the way. */
+function nameWords(name) {
+  return String(name || "")
+    .replace(/(?:RC-)?[A-Z]\d+-\d{4}\/\d{4}/gi, " ")
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/\s*-\s*/g, "-")
+    .replace(/^\W+/, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+/**
+ * Is the stored name the document's name, only written differently? The importer
+ * keeps whichever name it saw first, so a row can differ from the label in shape
+ * (the reference in front, "–" against "-") or in wording. Only the second is
+ * another language: a lexicon of French words missed "Décision d'engager des
+ * négociations interinstitutionnelles" and "Demande du groupe PPE", while a
+ * comparison against the label catches every one of them and leaves the 6,000
+ * names that are already right alone.
+ */
+function sameName(a, b) {
+  const x = nameWords(a);
+  if (!x) return true;
+  const y = nameWords(b);
+  if (x === y) return true;
+  // a name stored at the 255-character limit was cut there, not written
+  // differently — rewriting it would cut it the same way on every run
+  return String(a).length >= 255 && y.startsWith(x);
 }
 
 /**
@@ -675,12 +720,21 @@ async function processDate(date, stats) {
       const amendments = txt(voting.amendmentNumber);
       if (/\d/.test(amendments) && row.amendment_number !== amendments)
         update.amendment_number = amendments.slice(0, 100);
+      // the voting's own label often names the document it amends; the annual
+      // budget has none, its block title gives "budget-<year>". Needed above for
+      // the split parts, whose remark title can name the document it belongs to.
+      const votingRef = voteReference(vote, voting);
       // "2/RCV", "3/EV", ... = the n-th part of a split vote: keep the text that
       // was voted, it exists nowhere else in machine-readable form
       if (isSplitPart(request)) {
-        const subject = normaliseSubject(txt(voting.amendmentSubject));
+        const subjectText = txt(voting.amendmentSubject);
+        const subject = remarkKey(subjectText, votingRef);
         const num = Number(String(request).match(/^(\d+)/)[1]);
-        const part = (remarks.parts.get(subject) || new Map()).get(num);
+        const part = (
+          remarks.parts.get(subject) ||
+          remarks.parts.get(remarkKey(subjectText, null)) ||
+          new Map()
+        ).get(num);
         if (part) {
           stats.texts++;
           const body = toRules(part.text);
@@ -705,9 +759,9 @@ async function processDate(date, stats) {
         const by = [
           ...new Set(
             [
-              ...(remarks.splits.get(
-                normaliseSubject(txt(voting.amendmentSubject))
-              ) || []),
+              ...(remarks.splits.get(subject) ||
+                remarks.splits.get(remarkKey(subjectText, null)) ||
+                []),
             ].flatMap((label) =>
               String(label)
                 .split(",")
@@ -721,7 +775,11 @@ async function processDate(date, stats) {
       }
       // requested_by comes from the remarks, not from the API's
       // responsible_organization_label (which is the amendment's author)
-      const { groups: asked, separate } = requesters(voting, remarks);
+      const { groups: asked, separate } = requesters(
+        voting,
+        remarks,
+        votingRef
+      );
       // a separate vote taken by show of hands has no rcv marker of its own
       if (!request && separate) update.vote_request = "sep";
       if (asked.length) {
@@ -738,7 +796,7 @@ async function processDate(date, stats) {
 
       // the voting's own label often names the document it amends; the annual
       // budget has none, its block title gives "budget-<year>"
-      const ref = voteReference(vote, voting) || budgetRef || agendaRef;
+      const ref = votingRef || budgetRef || agendaRef;
       if (/^C\d+-/.test(ref || "") && !argv.dry)
         await ensureProposalReport(
           ref,
@@ -762,8 +820,11 @@ async function processDate(date, stats) {
         // --force re-read the document on purpose: let an English label replace a
         // French one from the version we had before
         const mayRename = argv.force || lastLanguage === "ENG" || !row.name;
-        if (label && row.name !== label && mayRename)
-          update.name = label.slice(0, 255);
+        // the label is cut at 255 when it is written, so compare the cut one:
+        // otherwise a long title is rewritten to the same 255 characters on
+        // every run
+        const short = label ? label.slice(0, 255) : null;
+        if (short && row.name !== short && mayRename) update.name = short;
       } else {
         if (ref && !row.ref) update.ref = ref;
         const named = withPart(name, request);
@@ -772,7 +833,7 @@ async function processDate(date, stats) {
           // fills an empty name (--force overrides both, see the motion branch)
           const mayRename =
             lastLanguage === "ENG"
-              ? argv.force || argv["force-names"] || looksLikeRcvName(row.name)
+              ? argv.force || argv["force-names"] || !sameName(row.name, named)
               : !row.name || argv.force;
           if (mayRename) update.name = named;
         }
@@ -800,7 +861,9 @@ async function processDate(date, stats) {
         continue;
       }
       if (argv.dry) {
-        console.log(`   ${id} ${JSON.stringify(update)}`);
+        // a name change is only readable with the old name beside it
+        const before = update.name ? ` (was ${JSON.stringify(row.name)})` : "";
+        console.log(`   ${id} ${JSON.stringify(update)}${before}`);
       } else {
         await db("rollcalls").where("id", id).update(update);
       }
@@ -865,7 +928,15 @@ async function run(options = {}) {
   return main();
 }
 
-module.exports = { run, main, argv };
+module.exports = {
+  run,
+  main,
+  argv,
+  readRemarks,
+  remarkTitle,
+  remarkKey,
+  sameName,
+};
 
 if (require.main === module) {
   run()
