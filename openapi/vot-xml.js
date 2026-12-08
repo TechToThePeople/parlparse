@@ -475,22 +475,35 @@ function votingName(voting) {
   return txt(voting.title) || null;
 }
 
+/** The same name once the reference, the dashes and the case are out of the way. */
+function nameWords(name) {
+  return String(name || "")
+    .replace(/(?:RC-)?[A-Z]\d+-\d{4}\/\d{4}/gi, " ")
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/\s*-\s*/g, "-")
+    .replace(/^\W+/, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
 /**
- * Names coming from the French RCV XML, e.g. "Après le § 20 - Am 3" — or
- * "Victor Negrescu - Proposition de résolution (ensemble du texte)", where the
- * rapporteur comes first and the French word is not at the start.
+ * Is the stored name the document's name, only written differently? The importer
+ * keeps whichever name it saw first, so a row can differ from the label in shape
+ * (the reference in front, "–" against "-") or in wording. Only the second is
+ * another language: a lexicon of French words missed "Décision d'engager des
+ * négociations interinstitutionnelles" and "Demande du groupe PPE", while a
+ * comparison against the label catches every one of them and leaves the 6,000
+ * names that are already right alone.
  */
-function looksLikeRcvName(name) {
-  if (!name) return true;
-  if (
-    /^(Apr[èe]s|Avant|Consid[ée]rant|Paragraphe|Alin[ée]a|Amendement|Article|Annexe|Proposition|§)/i.test(
-      name
-    )
-  )
-    return true;
-  return /\b(Proposition de|ensemble du texte|de la Commission|Amendement|consid[ée]rant|paragraphe|alin[ée]a|annexe|apr[èe]s le|avant le|modifi[ée]e?|adopt[ée]e?|r[ée]solution)\b/i.test(
-    name
-  );
+function sameName(a, b) {
+  const x = nameWords(a);
+  if (!x) return true;
+  const y = nameWords(b);
+  if (x === y) return true;
+  // a name stored at the 255-character limit was cut there, not written
+  // differently — rewriting it would cut it the same way on every run
+  return String(a).length >= 255 && y.startsWith(x);
 }
 
 /**
@@ -807,8 +820,11 @@ async function processDate(date, stats) {
         // --force re-read the document on purpose: let an English label replace a
         // French one from the version we had before
         const mayRename = argv.force || lastLanguage === "ENG" || !row.name;
-        if (label && row.name !== label && mayRename)
-          update.name = label.slice(0, 255);
+        // the label is cut at 255 when it is written, so compare the cut one:
+        // otherwise a long title is rewritten to the same 255 characters on
+        // every run
+        const short = label ? label.slice(0, 255) : null;
+        if (short && row.name !== short && mayRename) update.name = short;
       } else {
         if (ref && !row.ref) update.ref = ref;
         const named = withPart(name, request);
@@ -817,7 +833,7 @@ async function processDate(date, stats) {
           // fills an empty name (--force overrides both, see the motion branch)
           const mayRename =
             lastLanguage === "ENG"
-              ? argv.force || argv["force-names"] || looksLikeRcvName(row.name)
+              ? argv.force || argv["force-names"] || !sameName(row.name, named)
               : !row.name || argv.force;
           if (mayRename) update.name = named;
         }
@@ -845,7 +861,9 @@ async function processDate(date, stats) {
         continue;
       }
       if (argv.dry) {
-        console.log(`   ${id} ${JSON.stringify(update)}`);
+        // a name change is only readable with the old name beside it
+        const before = update.name ? ` (was ${JSON.stringify(row.name)})` : "";
+        console.log(`   ${id} ${JSON.stringify(update)}${before}`);
       } else {
         await db("rollcalls").where("id", id).update(update);
       }
@@ -910,7 +928,15 @@ async function run(options = {}) {
   return main();
 }
 
-module.exports = { run, main, argv, readRemarks, remarkTitle, remarkKey };
+module.exports = {
+  run,
+  main,
+  argv,
+  readRemarks,
+  remarkTitle,
+  remarkKey,
+  sameName,
+};
 
 if (require.main === module) {
   run()
