@@ -195,6 +195,8 @@ async function importMEPs() {
       found && (await mep.update(m.ep_id, found));
     }
   }
+  // the parties list follows the MEPs it describes (unmatched exits 1 below)
+  await require("./openapi/parties").run();
   const unmatched = await mep.unmatched();
   console.log("unmatched", unmatched.length);
   for (const m of unmatched) {

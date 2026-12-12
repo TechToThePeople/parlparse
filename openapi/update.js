@@ -36,6 +36,7 @@ const cards = require("../cards");
 const sqlRun = require("../sql/run");
 const gaps = require("../sql/gaps");
 const report = require("./report");
+const parties = require("./parties");
 const oeil = require("../ai/oeil");
 const split = require("../ai/split");
 const amendments = require("../ai/amendments");
@@ -456,6 +457,10 @@ async function derive(dates, { network = true, force = false, changed } = {}) {
     oeil.run({ amendments: true, "ai-max-doc": String(aiMax), dates })
   );
   await step("csv.js", () => csvBuilder.run());
+  // the parties table is a mirror of the site's parties.csv, whose empty
+  // acronym/twitter/picture cells come from Wikidata — no API requests when
+  // there is no network, and nothing at all when the csv is already complete
+  await step("parties", () => parties.run({ wikidata: network }));
   for (const date of dates)
     await step(`cards ${date}`, () => cards.run({ date }));
   // The aggregates are about majorities: a new vote, a new position or a new
