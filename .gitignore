@@ -21,6 +21,8 @@ data/ep_plenary_amendments.json
 data/ep_votes.json
 data/mep_rollcall.csv*
 term8/mep_rollcall.csv*
+# the old pipeline's raw XML downloads: 768 files, regenerable, never source
+term8/**/*.xml.zip
 
 # no sqlite database, anywhere
 *.db
