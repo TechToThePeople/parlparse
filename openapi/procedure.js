@@ -174,14 +174,26 @@ async function main() {
       r.updated_at,
     ])
   );
+  // The C-series markdown is the Commission document itself, not an OEIL page, so
+  // it usually carries no procedure code (C10-0119/2024 has none at all). When a
+  // previous run did read one, it wrote it to the report row: that pairing comes
+  // from the VOT label (ai/oeil.js comMapping) and survives a re-download.
+  const reported = new Map(
+    (
+      await db("reports")
+        .whereNotNull("procedure")
+        .select("reference", "procedure")
+    ).map((r) => [r.reference, r.procedure])
+  );
   const limit = argv.limit ? Number(argv.limit) : undefined;
   const pause = Number(argv.sleep || 1000);
 
   for (const file of files.slice(0, limit)) {
     const reference = referenceOf(file);
-    const code = procedureCode(
-      fs.readFileSync(path.join(OEIL_DIR, file), "utf8")
-    );
+    const code =
+      procedureCode(fs.readFileSync(path.join(OEIL_DIR, file), "utf8")) ||
+      reported.get(reference) ||
+      null;
     stats.reports++;
     if (!code) {
       stats.noCode++;

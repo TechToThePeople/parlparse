@@ -336,21 +336,21 @@ identifier,date,report,desc,title,for,against,abstention,no_show,excused,request
 170005,2024-10-21 17:27:14,Tuesday’s agenda,,Tuesday’s agenda – Request by the Verts/ALE Group,164,319,1,143,2,,REJECTED,,RCV,,RCV,,,
 170006,2024-10-21 17:27:47,Tuesday’s agenda,,Tuesday’s agenda – Request by the Renew Group,158,288,34,147,2,,REJECTED,,RCV,,RCV,,,
 170009,2024-10-23,A10-0004/2024,,Amendments by the committee responsible – separate votes – 1/1,,,,658,3,committee,ADOPTED,EMPL,HAND,,1,,api,amendment
-170010,2024-10-23 12:46:25,A10-0004/2024,,A10–0004/2024 – Li Andersson – Amendments by the committee responsible – separate votes – Am 1/2,430,188,22,18,3,S&D,ADOPTED,EMPL,RCV,,2/RCV,,remarks,
+170010,2024-10-23 12:46:25,A10-0004/2024,,A10–0004/2024 – Li Andersson – Amendments by the committee responsible – separate votes – Am 1/2,430,188,22,18,3,S&D,ADOPTED,EMPL,RCV,,2/RCV,,remarks,amendment
 170012,2024-10-23,A10-0004/2024,,Amendments by the committee responsible – separate votes – 5/1,,,,658,3,committee,ADOPTED,EMPL,HAND,,1,,api,amendment
-170013,2024-10-23 12:46:43,A10-0004/2024,,A10–0004/2024 – Li Andersson – Amendments by the committee responsible – separate votes – Am 5/2,452,144,44,18,3,S&D,ADOPTED,EMPL,RCV,,2/RCV,,remarks,
-170015,2024-10-23 12:46:55,A10-0004/2024,,A10–0004/2024 – Li Andersson – Amendments by the committee responsible – separate votes – Am 10/1,418,180,31,29,3,"S&D, ECR",ADOPTED,EMPL,RCV,,1/RCV,,remarks,
-170016,2024-10-23 12:47:06,A10-0004/2024,,A10–0004/2024 – Li Andersson – Amendments by the committee responsible – separate votes – Am 10/2,362,243,36,17,3,"S&D, ECR",ADOPTED,EMPL,RCV,,2/RCV,,remarks,
+170013,2024-10-23 12:46:43,A10-0004/2024,,A10–0004/2024 – Li Andersson – Amendments by the committee responsible – separate votes – Am 5/2,452,144,44,18,3,S&D,ADOPTED,EMPL,RCV,,2/RCV,,remarks,amendment
+170015,2024-10-23 12:46:55,A10-0004/2024,,A10–0004/2024 – Li Andersson – Amendments by the committee responsible – separate votes – Am 10/1,418,180,31,29,3,"S&D, ECR",ADOPTED,EMPL,RCV,,1/RCV,,remarks,amendment
+170016,2024-10-23 12:47:06,A10-0004/2024,,A10–0004/2024 – Li Andersson – Amendments by the committee responsible – separate votes – Am 10/2,362,243,36,17,3,"S&D, ECR",ADOPTED,EMPL,RCV,,2/RCV,,remarks,amendment
 170018,2024-10-23,A10-0004/2024,,Amendments by the committee responsible – separate votes – 11/1,,,,658,3,committee,ADOPTED,EMPL,HAND,,1,,api,summary
-170019,2024-10-23 12:47:25,A10-0004/2024,,A10–0004/2024 – Li Andersson – Amendments by the committee responsible – separate votes – Am 11/2,456,134,45,23,3,S&D,ADOPTED,EMPL,RCV,,2/RCV,,remarks,
+170019,2024-10-23 12:47:25,A10-0004/2024,,A10–0004/2024 – Li Andersson – Amendments by the committee responsible – separate votes – Am 11/2,456,134,45,23,3,S&D,ADOPTED,EMPL,RCV,,2/RCV,,remarks,amendment
 170021,2024-10-23,A10-0004/2024,,Amendments by the committee responsible – separate votes – 13/1,,,,658,3,committee,ADOPTED,EMPL,HAND,,1,,api,amendment
-170022,2024-10-23 12:47:41,A10-0004/2024,,A10–0004/2024 – Li Andersson – Amendments by the committee responsible – separate votes – Am 13/2,443,185,17,13,3,PfE,ADOPTED,EMPL,RCV,,2/RCV,,remarks,
-170023,2024-10-23 12:47:51,A10-0004/2024,,A10–0004/2024 – Li Andersson – Amendments by the committee responsible – separate votes – Am 15,263,356,9,30,3,"S&D, PPE, ECR",REJECTED,EMPL,RCV,,RCV,,remarks,
+170022,2024-10-23 12:47:41,A10-0004/2024,,A10–0004/2024 – Li Andersson – Amendments by the committee responsible – separate votes – Am 13/2,443,185,17,13,3,PfE,ADOPTED,EMPL,RCV,,2/RCV,,remarks,amendment
+170023,2024-10-23 12:47:51,A10-0004/2024,,A10–0004/2024 – Li Andersson – Amendments by the committee responsible – separate votes – Am 15,263,356,9,30,3,"S&D, PPE, ECR",REJECTED,EMPL,RCV,,RCV,,remarks,amendment
 170025,2024-10-23,A10-0004/2024,,Amendments by the committee responsible – separate votes – 17/1,,,,658,3,Renew,ADOPTED,EMPL,HAND,,1,,remarks,amendment
 170026,2024-10-23,A10-0004/2024,,Amendments by the committee responsible – separate votes – 17/2,,,,658,3,Renew,ADOPTED,EMPL,HAND,,2,,remarks,amendment
-170028,2024-10-23 12:48:11,A10-0004/2024,,"A10–0004/2024 – Li Andersson – Annex, guideline 6, § 3 – Am 20/1",528,54,62,14,3,ECR,ADOPTED,EMPL,RCV,,1/RCV,,remarks,
-170029,2024-10-23 12:48:21,A10-0004/2024,,"A10–0004/2024 – Li Andersson – Annex, guideline 6, § 3 – Am 20/2",424,192,11,31,3,"ECR, PfE",ADOPTED,EMPL,RCV,,2/RCV,,remarks,
-170030,2024-10-23 12:48:31,A10-0004/2024,,"A10–0004/2024 – Li Andersson – Annex, guideline 6, § 3 – Am 20/3",434,172,37,15,3,"ECR, PfE",ADOPTED,EMPL,RCV,,3/RCV,,remarks,
+170028,2024-10-23 12:48:11,A10-0004/2024,,"A10–0004/2024 – Li Andersson – Annex, guideline 6, § 3 – Am 20/1",528,54,62,14,3,ECR,ADOPTED,EMPL,RCV,,1/RCV,,remarks,amendment
+170029,2024-10-23 12:48:21,A10-0004/2024,,"A10–0004/2024 – Li Andersson – Annex, guideline 6, § 3 – Am 20/2",424,192,11,31,3,"ECR, PfE",ADOPTED,EMPL,RCV,,2/RCV,,remarks,amendment
+170030,2024-10-23 12:48:31,A10-0004/2024,,"A10–0004/2024 – Li Andersson – Annex, guideline 6, § 3 – Am 20/3",434,172,37,15,3,"ECR, PfE",ADOPTED,EMPL,RCV,,3/RCV,,remarks,amendment
 170031,2024-10-23,A10-0004/2024,,"A10–0004/2024 – Li Andersson – Annex, guideline 6, § 3 – Am 36",,,,658,3,ECR,LAPSED,EMPL,,,RCV,,remarks,summary
 170034,2024-10-23 12:51:59,RC-B10-0123/2024,,§ 1 – 5,276,317,46,658,3,PPE,REJECTED,,ELECTRONIC,,EV,,api,amendment
 170035,2024-10-23 12:52:42,RC-B10-0123/2024,,After § 8 – 4,310,215,80,658,3,ECR,ADOPTED,,ELECTRONIC,,EV,,api,amendment
@@ -365,67 +365,67 @@ identifier,date,report,desc,title,for,against,abstention,no_show,excused,request
 170045,2024-10-23,RC-B10-0123/2024,,B10-0126/2024 (Verts/ALE) – Urgent need to revise the Medical Devices Regulation,,,,658,3,Verts/ALE,LAPSED,,,B10-0126/2024,,,api,summary
 170046,2024-10-23,RC-B10-0123/2024,,B10-0127/2024 (PfE) – Urgent need to revise the Medical Devices Regulation,,,,658,3,PfE,LAPSED,,,B10-0127/2024,,,api,summary
 170047,2024-10-23,RC-B10-0123/2024,,B10-0128/2024 (ECR) – Urgent need to revise the Medical Devices Regulation,,,,658,3,ECR,LAPSED,,,B10-0128/2024,,,api,summary
-170052,2024-10-23 12:20:43,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – Before § 1 – Am 3",46,600,8,4,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170053,2024-10-23 12:20:54,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – Before § 1 – Am 4",109,444,96,9,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170054,2024-10-23 12:21:08,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – Before § 1 – Am 5",118,512,16,12,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170055,2024-10-23 12:21:18,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – Before § 1 – Am 6",163,414,69,12,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170056,2024-10-23 12:21:29,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – Before § 1 – Am 7",78,554,16,10,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170057,2024-10-23 12:21:53,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 4 – Am 53",215,331,108,4,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
+170052,2024-10-23 12:20:43,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – Before § 1 – Am 3",46,600,8,4,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170053,2024-10-23 12:20:54,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – Before § 1 – Am 4",109,444,96,9,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170054,2024-10-23 12:21:08,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – Before § 1 – Am 5",118,512,16,12,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170055,2024-10-23 12:21:18,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – Before § 1 – Am 6",163,414,69,12,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170056,2024-10-23 12:21:29,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – Before § 1 – Am 7",78,554,16,10,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170057,2024-10-23 12:21:53,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 4 – Am 53",215,331,108,4,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
 170059,2024-10-23,A10-0008/2024,,§ 5/1,,,,658,3,PfE,ADOPTED,BUDG,HAND,,1,PfE,remarks,without-words
 170060,2024-10-23 12:22:10,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 5/2",417,205,27,9,3,PfE,ADOPTED,BUDG,RCV,,2/RCV,PfE,remarks,words
-170061,2024-10-23 12:22:22,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 5 – Am 54",142,462,44,10,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
+170061,2024-10-23 12:22:22,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 5 – Am 54",142,462,44,10,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
 170062,2024-10-23,A10-0008/2024,,§ 11,,,,658,3,ESN,ADOPTED,BUDG,HAND,,sep,,remarks,paragraph
 170063,2024-10-23 12:22:41,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 12",482,145,22,9,3,PfE,ADOPTED,BUDG,RCV,,RCV,,remarks,
-170064,2024-10-23 12:22:53,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 13 – Am 18",379,231,34,14,3,Members,ADOPTED,BUDG,RCV,,RCV,,remarks,
+170064,2024-10-23 12:22:53,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 13 – Am 18",379,231,34,14,3,Members,ADOPTED,BUDG,RCV,,RCV,,remarks,amendment
 170065,2024-10-23,A10-0008/2024,,§ 14,,,,658,3,ESN,ADOPTED,BUDG,HAND,,sep,,remarks,paragraph
 170066,2024-10-23 12:23:09,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 15",376,207,64,11,3,PfE,ADOPTED,BUDG,RCV,,RCV,,remarks,
-170067,2024-10-23 12:23:20,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 15 – Am 42",167,437,42,12,3,ESN,REJECTED,BUDG,RCV,,RCV,,remarks,
-170068,2024-10-23 12:23:31,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 15 – Am 55",117,512,24,5,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170069,2024-10-23 12:23:44,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 15 – Am 56",121,501,31,5,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170070,2024-10-23 12:23:55,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 15 – Am 57",105,486,42,25,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170071,2024-10-23 12:24:06,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 15 – Am 58",134,454,49,21,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170072,2024-10-23 12:24:16,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 15 – Am 59",115,506,22,15,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170073,2024-10-23 12:24:26,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 15 – Am 60",106,466,65,21,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170074,2024-10-23 12:24:36,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 15 – Am 61",99,522,26,11,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
+170067,2024-10-23 12:23:20,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 15 – Am 42",167,437,42,12,3,ESN,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170068,2024-10-23 12:23:31,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 15 – Am 55",117,512,24,5,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170069,2024-10-23 12:23:44,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 15 – Am 56",121,501,31,5,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170070,2024-10-23 12:23:55,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 15 – Am 57",105,486,42,25,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170071,2024-10-23 12:24:06,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 15 – Am 58",134,454,49,21,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170072,2024-10-23 12:24:16,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 15 – Am 59",115,506,22,15,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170073,2024-10-23 12:24:26,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 15 – Am 60",106,466,65,21,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170074,2024-10-23 12:24:36,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 15 – Am 61",99,522,26,11,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
 170075,2024-10-23,A10-0008/2024,,§ 21,,,,658,3,PfE,ADOPTED,BUDG,HAND,,sep,,remarks,paragraph
-170077,2024-10-23 12:24:52,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 27 – Am 21/1",192,437,23,6,3,"PPE, PfE",REJECTED,BUDG,RCV,,1/RCV,,remarks,
+170077,2024-10-23 12:24:52,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 27 – Am 21/1",192,437,23,6,3,"PPE, PfE",REJECTED,BUDG,RCV,,1/RCV,,remarks,amendment
 170078,2024-10-23,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 27 – Am 21/2",,,,658,3,"PPE, PfE",LAPSED,BUDG,,,2/RCV,,remarks,amendment
 170079,2024-10-23 12:25:09,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 31",536,82,24,16,3,PfE,ADOPTED,BUDG,RCV,,RCV,,remarks,
 170080,2024-10-23,A10-0008/2024,,§ 33,,,,658,3,PfE,ADOPTED,BUDG,HAND,,sep,,remarks,paragraph
-170081,2024-10-23 12:25:24,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 34 – Am 8",199,410,29,20,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170082,2024-10-23 12:25:36,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 34 – Am 9",176,389,86,7,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170083,2024-10-23 12:25:47,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 34 – Am 10",159,376,114,9,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170084,2024-10-23 12:25:58,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 34 – Am 11",222,310,117,9,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170085,2024-10-23 12:26:09,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 34 – Am 12",178,383,89,8,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
+170081,2024-10-23 12:25:24,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 34 – Am 8",199,410,29,20,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170082,2024-10-23 12:25:36,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 34 – Am 9",176,389,86,7,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170083,2024-10-23 12:25:47,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 34 – Am 10",159,376,114,9,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170084,2024-10-23 12:25:58,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 34 – Am 11",222,310,117,9,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170085,2024-10-23 12:26:09,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 34 – Am 12",178,383,89,8,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
 170087,2024-10-23,A10-0008/2024,,§ 35/1,,,,658,3,PfE,ADOPTED,BUDG,HAND,,1,PfE,remarks,without-words
 170088,2024-10-23,A10-0008/2024,,§ 35/2,,,,658,3,PfE,ADOPTED,BUDG,HAND,,2,PfE,remarks,words
 170090,2024-10-23,A10-0008/2024,,§ 36/1,,,,658,3,PfE,ADOPTED,BUDG,HAND,,1,PfE,remarks,without-words
 170091,2024-10-23,A10-0008/2024,,§ 36/2,,,,658,3,PfE,ADOPTED,BUDG,HAND,,2,PfE,remarks,words
-170093,2024-10-23 12:26:40,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 35 – Am 22/1",190,454,7,7,3,"PPE, PfE",REJECTED,BUDG,RCV,,1/RCV,,remarks,
-170094,2024-10-23 12:26:51,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 35 – Am 22/2",178,450,19,11,3,"PPE, PfE",REJECTED,BUDG,RCV,,2/RCV,,remarks,
-170095,2024-10-23 12:27:02,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 40 – Am 62",176,406,69,7,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
+170093,2024-10-23 12:26:40,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 35 – Am 22/1",190,454,7,7,3,"PPE, PfE",REJECTED,BUDG,RCV,,1/RCV,,remarks,amendment
+170094,2024-10-23 12:26:51,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 35 – Am 22/2",178,450,19,11,3,"PPE, PfE",REJECTED,BUDG,RCV,,2/RCV,,remarks,amendment
+170095,2024-10-23 12:27:02,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 40 – Am 62",176,406,69,7,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
 170097,2024-10-23,A10-0008/2024,,§ 41/1,,,,658,3,PfE,ADOPTED,BUDG,HAND,,1,PfE,remarks,quoted
 170098,2024-10-23 12:27:16,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 41/2",623,10,18,7,3,PfE,ADOPTED,BUDG,RCV,,2/RCV,PfE,remarks,quoted
 170100,2024-10-23,A10-0008/2024,,"A10–0008/2024 – NEGRESCU, HERBST – § 42/1",,,,658,3,"ECR, PfE",LAPSED,BUDG,,,1,"ECR, PfE",remarks,without-words
 170101,2024-10-23,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 42/2",,,,658,3,"ECR, PfE",LAPSED,BUDG,,,2/RCV,"ECR, PfE",remarks,quoted
 170102,2024-10-23,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 42/3",,,,658,3,"PfE, ECR",LAPSED,BUDG,,,3/RCV,"ECR, PfE",remarks,quoted
-170104,2024-10-23 12:27:47,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 43 – Am 23/1",200,426,11,21,3,"PPE, PfE",REJECTED,BUDG,RCV,,1/RCV,,remarks,
-170105,2024-10-23 12:28:00,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 43 – Am 23/2",180,452,15,11,3,"PPE, PfE",REJECTED,BUDG,RCV,,2/RCV,,remarks,
+170104,2024-10-23 12:27:47,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 43 – Am 23/1",200,426,11,21,3,"PPE, PfE",REJECTED,BUDG,RCV,,1/RCV,,remarks,amendment
+170105,2024-10-23 12:28:00,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 43 – Am 23/2",180,452,15,11,3,"PPE, PfE",REJECTED,BUDG,RCV,,2/RCV,,remarks,amendment
 170107,2024-10-23,A10-0008/2024,,§ 44/1,,,,658,3,PfE,ADOPTED,BUDG,HAND,,1,PfE,remarks,without-words
 170108,2024-10-23 12:28:16,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 44/2",620,15,13,10,3,PfE,ADOPTED,BUDG,RCV,,2/RCV,PfE,remarks,words
-170109,2024-10-23 12:28:28,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 44 – Am 24",195,439,13,11,3,PfE,REJECTED,BUDG,RCV,,RCV,,remarks,
+170109,2024-10-23 12:28:28,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 44 – Am 24",195,439,13,11,3,PfE,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
 170111,2024-10-23 12:28:40,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 45/1",514,83,52,9,3,"PfE, ECR",ADOPTED,BUDG,RCV,,1/RCV,ECR,remarks,without-words
 170112,2024-10-23 12:28:51,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 45/2",495,129,23,11,3,"PfE, ECR",ADOPTED,BUDG,RCV,,2/RCV,ECR,remarks,words
-170113,2024-10-23 12:29:02,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 45 – Am 25",212,414,24,8,3,PfE,REJECTED,BUDG,RCV,,RCV,,remarks,
+170113,2024-10-23 12:29:02,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 45 – Am 25",212,414,24,8,3,PfE,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
 170115,2024-10-23 12:29:13,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 46/1",511,94,41,12,3,PfE,ADOPTED,BUDG,RCV,,1/RCV,PfE,remarks,quoted
 170116,2024-10-23,A10-0008/2024,,§ 46/2,,,,658,3,PfE,ADOPTED,BUDG,HAND,,2,PfE,remarks,quoted
 170118,2024-10-23,A10-0008/2024,,§ 49/1,,,,658,3,PfE,ADOPTED,BUDG,HAND,,1,PfE,remarks,without-words
 170119,2024-10-23,A10-0008/2024,,§ 49/2,,,,658,3,PfE,ADOPTED,BUDG,HAND,,2,PfE,remarks,words
-170120,2024-10-23 12:29:36,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 50 – Am 13",271,330,51,6,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170121,2024-10-23 12:29:47,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 50 – Am 14",206,408,37,7,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
+170120,2024-10-23 12:29:36,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 50 – Am 13",271,330,51,6,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170121,2024-10-23 12:29:47,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 50 – Am 14",206,408,37,7,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
 170123,2024-10-23,A10-0008/2024,,§ 51/1,,,,658,3,PfE,ADOPTED,BUDG,HAND,,1,PfE,remarks,without-words
 170124,2024-10-23 12:30:02,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 51/2",606,20,26,6,3,PfE,ADOPTED,BUDG,RCV,,2/RCV,PfE,remarks,words
-170125,2024-10-23 12:30:14,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 51 – Am 43",183,449,15,11,3,ESN,REJECTED,BUDG,RCV,,RCV,,remarks,
+170125,2024-10-23 12:30:14,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 51 – Am 43",183,449,15,11,3,ESN,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
 170126,2024-10-23 12:30:24,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 52",589,21,39,9,3,PfE,ADOPTED,BUDG,RCV,,RCV,,remarks,
 170127,2024-10-23 12:30:34,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 53",610,7,23,18,3,PfE,ADOPTED,BUDG,RCV,,RCV,,remarks,
 170129,2024-10-23,A10-0008/2024,,§ 54/1,,,,658,3,PfE,ADOPTED,BUDG,HAND,,1,PfE,remarks,without-words
@@ -433,14 +433,14 @@ identifier,date,report,desc,title,for,against,abstention,no_show,excused,request
 170132,2024-10-23 12:30:59,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 55/1",622,13,16,7,3,"PfE, The Left",ADOPTED,BUDG,RCV,,1/RCV,"The Left, PfE",remarks,quoted
 170133,2024-10-23,A10-0008/2024,,§ 55/2,,,,658,3,"The Left, PfE",ADOPTED,BUDG,HAND,,2,"The Left, PfE",remarks,quoted
 170134,2024-10-23,A10-0008/2024,,§ 55/3,,,,658,3,"The Left, PfE",ADOPTED,BUDG,HAND,,3,"The Left, PfE",remarks,quoted
-170135,2024-10-23 12:31:17,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 56 – Am 26",293,285,68,12,3,PfE,ADOPTED,BUDG,RCV,,RCV,,remarks,
-170136,2024-10-23 12:31:29,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 57 – Am 27",330,275,36,17,3,PfE,ADOPTED,BUDG,RCV,,RCV,,remarks,
+170135,2024-10-23 12:31:17,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 56 – Am 26",293,285,68,12,3,PfE,ADOPTED,BUDG,RCV,,RCV,,remarks,amendment
+170136,2024-10-23 12:31:29,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 57 – Am 27",330,275,36,17,3,PfE,ADOPTED,BUDG,RCV,,RCV,,remarks,amendment
 170138,2024-10-23,A10-0008/2024,,§ 61/1,,,,658,3,"ESN, PfE, The Left",ADOPTED,BUDG,HAND,,1,The Left,remarks,quoted
 170139,2024-10-23,A10-0008/2024,,§ 61/2,,,,658,3,"ESN, PfE, The Left",ADOPTED,BUDG,HAND,,2,The Left,remarks,quoted
-170140,2024-10-23 12:31:50,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 61 – Am 2",197,395,57,9,3,Verts/ALE,REJECTED,BUDG,RCV,,RCV,,remarks,
+170140,2024-10-23 12:31:50,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 61 – Am 2",197,395,57,9,3,Verts/ALE,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
 170141,2024-10-23 12:32:08,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 62",432,191,24,11,3,PfE,ADOPTED,BUDG,RCV,,RCV,,remarks,
-170142,2024-10-23 12:32:19,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 62 – Am 29",198,293,149,18,3,PfE,REJECTED,BUDG,RCV,,RCV,,remarks,
-170143,2024-10-23 12:32:31,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 62 – Am 44",158,448,37,15,3,ESN,REJECTED,BUDG,RCV,,RCV,,remarks,
+170142,2024-10-23 12:32:19,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 62 – Am 29",198,293,149,18,3,PfE,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170143,2024-10-23 12:32:31,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 62 – Am 44",158,448,37,15,3,ESN,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
 170145,2024-10-23,A10-0008/2024,,§ 63/1,,,,658,3,"ECR, The Left, PfE",ADOPTED,BUDG,HAND,,1,"ECR, The Left, PfE",remarks,quoted
 170146,2024-10-23,A10-0008/2024,,§ 63/2,,,,658,3,"ECR, The Left, PfE",ADOPTED,BUDG,HAND,,2,"ECR, The Left, PfE",remarks,quoted
 170147,2024-10-23,A10-0008/2024,,§ 63/3,,,,658,3,"ECR, The Left, PfE",ADOPTED,BUDG,HAND,,3,"ECR, The Left, PfE",remarks,quoted
@@ -453,57 +453,57 @@ identifier,date,report,desc,title,for,against,abstention,no_show,excused,request
 170154,2024-10-23,A10-0008/2024,,§ 63/10,,,,658,3,"ECR, The Left, PfE",ADOPTED,BUDG,HAND,,10,"ECR, The Left, PfE",remarks,quoted
 170155,2024-10-23 12:33:31,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 63/11",483,116,49,10,3,"ECR, The Left, PfE",ADOPTED,BUDG,RCV,,11/RCV,"ECR, The Left, PfE",remarks,quoted
 170156,2024-10-23,A10-0008/2024,,§ 63/12,,,,658,3,"ECR, The Left, PfE",ADOPTED,BUDG,HAND,,12,"ECR, The Left, PfE",remarks,quoted
-170157,2024-10-23 12:33:46,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 63 – Am 30",212,303,124,19,3,PfE,REJECTED,BUDG,RCV,,RCV,,remarks,
-170158,2024-10-23 12:33:58,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 63 – Am 45",329,297,15,17,3,ESN,ADOPTED,BUDG,RCV,,RCV,,remarks,
-170160,2024-10-23 12:34:12,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 63 – Am 31/1",196,438,6,18,3,"PPE, PfE",REJECTED,BUDG,RCV,,1/RCV,,remarks,
-170161,2024-10-23 12:34:24,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 63 – Am 31/2",169,461,19,9,3,"PPE, PfE",REJECTED,BUDG,RCV,,2/RCV,,remarks,
-170162,2024-10-23 12:34:36,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 63 – Am 64",154,433,65,6,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170163,2024-10-23 12:34:47,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 64 – Am 32",330,295,22,11,3,PfE,ADOPTED,BUDG,RCV,,RCV,,remarks,
-170164,2024-10-23 12:35:01,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 64 – Am 33",191,454,5,8,3,PfE,REJECTED,BUDG,RCV,,RCV,,remarks,
-170165,2024-10-23 12:35:12,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 64 – Am 34",192,455,3,8,3,PfE,REJECTED,BUDG,RCV,,RCV,,remarks,
-170166,2024-10-23 12:35:23,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 64 – Am 46",326,293,17,22,3,ESN,ADOPTED,BUDG,RCV,,RCV,,remarks,
-170167,2024-10-23 12:35:36,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 66 – Am 15",73,558,17,10,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170168,2024-10-23 12:35:53,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 68 – Am 65",74,482,94,8,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
+170157,2024-10-23 12:33:46,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 63 – Am 30",212,303,124,19,3,PfE,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170158,2024-10-23 12:33:58,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 63 – Am 45",329,297,15,17,3,ESN,ADOPTED,BUDG,RCV,,RCV,,remarks,amendment
+170160,2024-10-23 12:34:12,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 63 – Am 31/1",196,438,6,18,3,"PPE, PfE",REJECTED,BUDG,RCV,,1/RCV,,remarks,amendment
+170161,2024-10-23 12:34:24,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 63 – Am 31/2",169,461,19,9,3,"PPE, PfE",REJECTED,BUDG,RCV,,2/RCV,,remarks,amendment
+170162,2024-10-23 12:34:36,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 63 – Am 64",154,433,65,6,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170163,2024-10-23 12:34:47,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 64 – Am 32",330,295,22,11,3,PfE,ADOPTED,BUDG,RCV,,RCV,,remarks,amendment
+170164,2024-10-23 12:35:01,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 64 – Am 33",191,454,5,8,3,PfE,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170165,2024-10-23 12:35:12,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 64 – Am 34",192,455,3,8,3,PfE,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170166,2024-10-23 12:35:23,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 64 – Am 46",326,293,17,22,3,ESN,ADOPTED,BUDG,RCV,,RCV,,remarks,amendment
+170167,2024-10-23 12:35:36,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 66 – Am 15",73,558,17,10,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170168,2024-10-23 12:35:53,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 68 – Am 65",74,482,94,8,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
 170170,2024-10-23,A10-0008/2024,,§ 75/1,,,,658,3,"ECR, PfE, Members",ADOPTED,BUDG,HAND,,1,"ECR, PfE, Members",remarks,quoted
 170171,2024-10-23,A10-0008/2024,,§ 75/2,,,,658,3,"ECR, PfE, Members",ADOPTED,BUDG,HAND,,2,"ECR, PfE, Members",remarks,quoted
 170172,2024-10-23 12:36:21,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 75/3",367,224,54,13,3,"ECR, PfE, Members",ADOPTED,BUDG,RCV,,3/RCV,"ECR, PfE, Members",remarks,quoted
-170173,2024-10-23 12:36:34,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 75 – Am 1",280,304,51,23,3,PPE,REJECTED,BUDG,RCV,,RCV,,remarks,
-170174,2024-10-23 12:36:47,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 75 – Am 37",192,420,26,20,3,PfE,REJECTED,BUDG,RCV,,RCV,,remarks,
-170175,2024-10-23 12:36:58,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 75 – Am 69",333,267,37,21,3,Members,ADOPTED,BUDG,RCV,,RCV,,remarks,
+170173,2024-10-23 12:36:34,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 75 – Am 1",280,304,51,23,3,PPE,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170174,2024-10-23 12:36:47,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 75 – Am 37",192,420,26,20,3,PfE,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170175,2024-10-23 12:36:58,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 75 – Am 69",333,267,37,21,3,Members,ADOPTED,BUDG,RCV,,RCV,,remarks,amendment
 170177,2024-10-23,A10-0008/2024,,§ 76/1,,,,658,3,PfE,ADOPTED,BUDG,HAND,,1,PfE,remarks,quoted
 170178,2024-10-23,A10-0008/2024,,§ 76/2,,,,658,3,PfE,ADOPTED,BUDG,HAND,,2,PfE,remarks,quoted
 170179,2024-10-23,A10-0008/2024,,§ 76/3,,,,658,3,PfE,ADOPTED,BUDG,HAND,,3,PfE,remarks,quoted
-170180,2024-10-23 12:37:26,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 76 – Am 47",121,468,48,21,3,ESN,REJECTED,BUDG,RCV,,RCV,,remarks,
+170180,2024-10-23 12:37:26,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 76 – Am 47",121,468,48,21,3,ESN,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
 170182,2024-10-23,A10-0008/2024,,§ 78/1,,,,658,3,"ECR, PfE",ADOPTED,BUDG,HAND,,1,"ECR, PfE",remarks,without-words
 170183,2024-10-23 12:37:53,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 78/2",462,123,49,24,3,"ECR, PfE",ADOPTED,BUDG,RCV,,2/RCV,"ECR, PfE",remarks,quoted
 170184,2024-10-23 12:38:04,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 78/3",452,142,49,15,3,"PfE, ECR",ADOPTED,BUDG,RCV,,3/RCV,"ECR, PfE",remarks,quoted
 170185,2024-10-23 12:38:14,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 78/4",502,68,77,11,3,"PfE, ECR",ADOPTED,BUDG,RCV,,4/RCV,"ECR, PfE",remarks,quoted
-170186,2024-10-23 12:38:26,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 79 – Am 38",176,449,19,14,3,PfE,REJECTED,BUDG,RCV,,RCV,,remarks,
-170187,2024-10-23 12:38:38,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 79 – Am 39",168,432,32,26,3,PfE,REJECTED,BUDG,RCV,,RCV,,remarks,
-170188,2024-10-23 12:38:58,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 87 – Am 72",110,460,76,12,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170189,2024-10-23 12:39:11,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 87 – Am 73",127,473,29,29,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
+170186,2024-10-23 12:38:26,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 79 – Am 38",176,449,19,14,3,PfE,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170187,2024-10-23 12:38:38,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 79 – Am 39",168,432,32,26,3,PfE,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170188,2024-10-23 12:38:58,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 87 – Am 72",110,460,76,12,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170189,2024-10-23 12:39:11,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 87 – Am 73",127,473,29,29,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
 170190,2024-10-23 12:39:22,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 88",498,121,24,15,3,PPE,ADOPTED,BUDG,RCV,,RCV,,remarks,
-170192,2024-10-23 12:39:42,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 89 – Am 50/1",504,94,30,30,3,PPE,ADOPTED,BUDG,RCV,,1/RCV,,remarks,
-170193,2024-10-23 12:39:52,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 89 – Am 50/2",231,387,23,17,3,PPE,REJECTED,BUDG,RCV,,2/RCV,,remarks,
-170194,2024-10-23 12:40:05,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 89 – Am 50/3",500,110,40,8,3,PPE,ADOPTED,BUDG,RCV,,3/RCV,,remarks,
-170195,2024-10-23 12:40:16,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 89 – Am 50/4",300,299,45,14,3,PPE,ADOPTED,BUDG,RCV,,4/RCV,,remarks,
-170196,2024-10-23 12:40:31,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 90, After point d – Am 19",291,322,39,6,3,Verts/ALE,REJECTED,BUDG,RCV,,RCV,,remarks,
-170197,2024-10-23 12:40:42,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 90, point e – Am 20",327,309,13,9,3,Verts/ALE,ADOPTED,BUDG,RCV,,RCV,,remarks,
+170192,2024-10-23 12:39:42,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 89 – Am 50/1",504,94,30,30,3,PPE,ADOPTED,BUDG,RCV,,1/RCV,,remarks,amendment
+170193,2024-10-23 12:39:52,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 89 – Am 50/2",231,387,23,17,3,PPE,REJECTED,BUDG,RCV,,2/RCV,,remarks,amendment
+170194,2024-10-23 12:40:05,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 89 – Am 50/3",500,110,40,8,3,PPE,ADOPTED,BUDG,RCV,,3/RCV,,remarks,amendment
+170195,2024-10-23 12:40:16,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 89 – Am 50/4",300,299,45,14,3,PPE,ADOPTED,BUDG,RCV,,4/RCV,,remarks,amendment
+170196,2024-10-23 12:40:31,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 90, After point d – Am 19",291,322,39,6,3,Verts/ALE,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170197,2024-10-23 12:40:42,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 90, point e – Am 20",327,309,13,9,3,Verts/ALE,ADOPTED,BUDG,RCV,,RCV,,remarks,amendment
 170199,2024-10-23,A10-0008/2024,,"§ 90, point f/1",,,,658,3,PPE,ADOPTED,BUDG,HAND,,1,PPE,remarks,without-words
 170200,2024-10-23,A10-0008/2024,,"§ 90, point f/2",,,,658,3,PPE,ADOPTED,BUDG,HAND,,2,PPE,remarks,words
-170201,2024-10-23 12:41:21,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 90 – Am 74",178,442,30,8,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170202,2024-10-23 12:41:32,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 90 – Am 75",79,526,37,16,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170203,2024-10-23 12:41:42,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 90 – Am 76",85,526,35,12,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170205,2024-10-23 12:41:54,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 91 – Am 67/1",284,289,79,6,3,The Left,REJECTED,BUDG,RCV,,1/RCV,,remarks,
-170206,2024-10-23 12:42:07,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 91 – Am 67/2",107,536,12,3,3,The Left,REJECTED,BUDG,RCV,,2/RCV,,remarks,
-170208,2024-10-23 12:43:49,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 91 – Am 68/1",520,66,54,18,3,The Left,ADOPTED,BUDG,RCV,,1/RCV,,remarks,
-170209,2024-10-23 12:44:01,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 91 – Am 68/2",85,500,58,15,3,The Left,REJECTED,BUDG,RCV,,2/RCV,,remarks,
-170210,2024-10-23 12:44:11,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 91 – Am 68/3",500,62,81,15,3,The Left,ADOPTED,BUDG,RCV,,3/RCV,,remarks,
-170211,2024-10-23 12:44:22,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 91 – Am 68/4",216,389,39,14,3,The Left,REJECTED,BUDG,RCV,,4/RCV,,remarks,
-170212,2024-10-23 12:44:34,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 92 – Am 16",255,314,80,9,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
-170214,2024-10-23 12:44:49,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 92 – Am 17/1",349,68,230,11,3,The Left,ADOPTED,BUDG,RCV,,1/RCV,,remarks,
-170215,2024-10-23 12:45:02,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 92 – Am 17/2",139,481,29,9,3,The Left,REJECTED,BUDG,RCV,,2/RCV,,remarks,
-170216,2024-10-23 12:45:14,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 98 – Am 77",134,484,29,11,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,
+170201,2024-10-23 12:41:21,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 90 – Am 74",178,442,30,8,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170202,2024-10-23 12:41:32,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 90 – Am 75",79,526,37,16,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170203,2024-10-23 12:41:42,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 90 – Am 76",85,526,35,12,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170205,2024-10-23 12:41:54,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 91 – Am 67/1",284,289,79,6,3,The Left,REJECTED,BUDG,RCV,,1/RCV,,remarks,amendment
+170206,2024-10-23 12:42:07,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 91 – Am 67/2",107,536,12,3,3,The Left,REJECTED,BUDG,RCV,,2/RCV,,remarks,amendment
+170208,2024-10-23 12:43:49,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 91 – Am 68/1",520,66,54,18,3,The Left,ADOPTED,BUDG,RCV,,1/RCV,,remarks,amendment
+170209,2024-10-23 12:44:01,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 91 – Am 68/2",85,500,58,15,3,The Left,REJECTED,BUDG,RCV,,2/RCV,,remarks,amendment
+170210,2024-10-23 12:44:11,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 91 – Am 68/3",500,62,81,15,3,The Left,ADOPTED,BUDG,RCV,,3/RCV,,remarks,amendment
+170211,2024-10-23 12:44:22,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 91 – Am 68/4",216,389,39,14,3,The Left,REJECTED,BUDG,RCV,,4/RCV,,remarks,amendment
+170212,2024-10-23 12:44:34,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – § 92 – Am 16",255,314,80,9,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
+170214,2024-10-23 12:44:49,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 92 – Am 17/1",349,68,230,11,3,The Left,ADOPTED,BUDG,RCV,,1/RCV,,remarks,amendment
+170215,2024-10-23 12:45:02,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 92 – Am 17/2",139,481,29,9,3,The Left,REJECTED,BUDG,RCV,,2/RCV,,remarks,amendment
+170216,2024-10-23 12:45:14,A10-0008/2024,,"A10–0008/2024 – Victor Negrescu, Niclas Herbst – After § 98 – Am 77",134,484,29,11,3,The Left,REJECTED,BUDG,RCV,,RCV,,remarks,amendment
 170219,2024-10-22,A10-0010/2024,,Approval without vote,,,,672,2,,,TRAN,,,,,,summary
 170221,2024-10-23,A10-0004/2024,,"Amendments by the committee responsible – put to the vote collectively – 2-4
 6-9
@@ -1178,39 +1178,39 @@ identifier,date,report,desc,title,for,against,abstention,no_show,excused,request
 171707,2025-02-12 12:08:20,A10-0002/2025,,A10-0002/2025 – Aurore Lalucq – Commission proposal,608,33,8,13,13,,ADOPTED,ECON,RCV,,RCV,,,summary
 171711,2025-02-12 13:02:57,B10-0060/2025,,After citation 8 – 1,,,,662,13,The Left,REJECTED,,HAND,B-10-2025-0060-AM-1,,,api,amendment
 171717,2025-02-12 13:02:57,B10-0061/2025,,After citation 8 – 1,,,,662,13,The Left,REJECTED,,HAND,B-10-2025-0061-AM-1,,,api,amendment
-171721,2025-02-11 12:44:15,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After § 1 – Am 22,80,479,49,43,20,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
-171722,2025-02-11 12:44:27,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After § 1 – Am 23,67,530,16,38,20,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
+171721,2025-02-11 12:44:15,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After § 1 – Am 22,80,479,49,43,20,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
+171722,2025-02-11 12:44:27,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After § 1 – Am 23,67,530,16,38,20,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
 171723,2025-02-11 12:44:54,A10-0003/2025,,§ 6,402,215,7,651,20,PPE,ADOPTED,ECON,ELECTRONIC,,sep/EV,,remarks,paragraph
 171725,2025-02-11 12:45:18,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 8/1,603,21,8,19,20,"Verts/ALE, S&D",ADOPTED,ECON,RCV,,1/RCV,S&D,remarks,without-words
 171726,2025-02-11 12:45:31,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 8/2,122,456,49,24,20,"Verts/ALE, S&D",REJECTED,ECON,RCV,,2/RCV,S&D,remarks,words
-171727,2025-02-11 12:45:47,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After § 13 – Am 30,178,358,102,13,20,Verts/ALE,REJECTED,ECON,RCV,,RCV,,remarks,
-171728,2025-02-11 12:46:11,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 18 – Am 26,155,451,28,17,20,Verts/ALE,REJECTED,ECON,RCV,,RCV,,remarks,
+171727,2025-02-11 12:45:47,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After § 13 – Am 30,178,358,102,13,20,Verts/ALE,REJECTED,ECON,RCV,,RCV,,remarks,amendment
+171728,2025-02-11 12:46:11,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 18 – Am 26,155,451,28,17,20,Verts/ALE,REJECTED,ECON,RCV,,RCV,,remarks,amendment
 171730,2025-02-11 13:41:34,A10-0003/2025,,§ 19/1,,,,651,20,PfE,ADOPTED,ECON,HAND,,1,PfE,remarks,without-words
 171731,2025-02-11 13:41:34,A10-0003/2025,,§ 19/2,,,,651,20,PfE,ADOPTED,ECON,HAND,,2,PfE,remarks,words
 171733,2025-02-11 12:46:55,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 23/1,509,113,16,13,20,"Verts/ALE, PfE",ADOPTED,ECON,RCV,,1/RCV,"Verts/ALE, PfE",remarks,quoted
 171734,2025-02-11 12:47:07,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 23/2,545,70,22,14,20,"Verts/ALE, PfE",ADOPTED,ECON,RCV,,2/RCV,"Verts/ALE, PfE",remarks,quoted
 171735,2025-02-11 12:47:17,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 23/3,610,9,18,14,20,"Verts/ALE, PfE",ADOPTED,ECON,RCV,,3/RCV,"Verts/ALE, PfE",remarks,quoted
 171736,2025-02-11 12:47:28,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 25,489,114,37,11,20,Verts/ALE,ADOPTED,ECON,RCV,,RCV,,remarks,
-171737,2025-02-11 12:47:39,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 26 – Am 27,125,449,63,14,20,"Verts/ALE, PfE",REJECTED,ECON,RCV,,RCV,,remarks,
+171737,2025-02-11 12:47:39,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 26 – Am 27,125,449,63,14,20,"Verts/ALE, PfE",REJECTED,ECON,RCV,,RCV,,remarks,amendment
 171739,2025-02-11 13:41:34,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 26/1,,,,651,20,"Verts/ALE, PPE",LAPSED,ECON,,,1/RCV,PPE,remarks,without-words
 171740,2025-02-11 13:41:34,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 26/2,,,,651,20,"Verts/ALE, PPE",LAPSED,ECON,,,2/RCV,PPE,remarks,words
-171741,2025-02-11 12:48:20,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After § 26 – Am 2,213,332,95,11,20,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
-171742,2025-02-11 12:48:34,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After § 26 – Am 41,501,17,120,13,20,Verts/ALE,ADOPTED,ECON,RCV,,RCV,,remarks,
+171741,2025-02-11 12:48:20,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After § 26 – Am 2,213,332,95,11,20,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
+171742,2025-02-11 12:48:34,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After § 26 – Am 41,501,17,120,13,20,Verts/ALE,ADOPTED,ECON,RCV,,RCV,,remarks,amendment
 171744,2025-02-11 12:48:47,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 27/1,532,60,44,15,20,"Verts/ALE, ECR, PfE, PPE",ADOPTED,ECON,RCV,,1/RCV,PPE,remarks,quoted
 171745,2025-02-11 12:48:59,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 27/2,262,315,58,16,20,"Verts/ALE, ECR, PfE, PPE",REJECTED,ECON,RCV,,2/RCV,PPE,remarks,quoted
-171746,2025-02-11 12:49:13,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 28 – Am 6,316,286,42,7,20,Verts/ALE,ADOPTED,ECON,RCV,,RCV,,remarks,
+171746,2025-02-11 12:49:13,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 28 – Am 6,316,286,42,7,20,Verts/ALE,ADOPTED,ECON,RCV,,RCV,,remarks,amendment
 171748,2025-02-11 12:49:30,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 32/1,512,89,40,10,20,Verts/ALE,ADOPTED,ECON,RCV,,1/RCV,Verts/ALE,remarks,quoted
 171749,2025-02-11 12:49:41,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 32/2,494,87,45,25,20,Verts/ALE,ADOPTED,ECON,RCV,,2/RCV,Verts/ALE,remarks,quoted
-171751,2025-02-11 12:49:55,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 36 – Am 32,141,461,34,15,20,Verts/ALE,REJECTED,ECON,RCV,,RCV,,remarks,
-171752,2025-02-11 12:50:27,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 39 – Am 29,163,450,30,8,20,PfE,REJECTED,ECON,RCV,,RCV,,remarks,
-171753,2025-02-11 12:50:39,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After § 39 – Am 3,99,424,121,7,20,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
+171751,2025-02-11 12:49:55,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 36 – Am 32,141,461,34,15,20,Verts/ALE,REJECTED,ECON,RCV,,RCV,,remarks,amendment
+171752,2025-02-11 12:50:27,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 39 – Am 29,163,450,30,8,20,PfE,REJECTED,ECON,RCV,,RCV,,remarks,amendment
+171753,2025-02-11 12:50:39,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After § 39 – Am 3,99,424,121,7,20,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
 171755,2025-02-11 13:41:34,A10-0003/2025,,§ 42/1,,,,651,20,PfE,ADOPTED,ECON,HAND,,1,PfE,remarks,quoted
 171756,2025-02-11 12:50:55,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – § 42/2,476,104,66,5,20,PfE,ADOPTED,ECON,RCV,,2/RCV,PfE,remarks,quoted
-171757,2025-02-11 12:51:26,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – Before recital A – Am 17,132,337,179,3,20,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
-171758,2025-02-11 12:51:41,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After recital A – Am 18,133,359,154,5,20,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
-171759,2025-02-11 12:51:52,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After recital A – Am 19,127,450,68,6,20,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
-171760,2025-02-11 12:52:04,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After recital A – Am 20,153,477,13,8,20,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
-171761,2025-02-11 12:52:15,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After recital A – Am 21,105,512,24,10,20,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
+171757,2025-02-11 12:51:26,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – Before recital A – Am 17,132,337,179,3,20,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
+171758,2025-02-11 12:51:41,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After recital A – Am 18,133,359,154,5,20,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
+171759,2025-02-11 12:51:52,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After recital A – Am 19,127,450,68,6,20,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
+171760,2025-02-11 12:52:04,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After recital A – Am 20,153,477,13,8,20,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
+171761,2025-02-11 12:52:15,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – After recital A – Am 21,105,512,24,10,20,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
 171763,2025-02-11 13:41:34,A10-0003/2025,,Recital H/1,,,,651,20,PfE,ADOPTED,ECON,HAND,,1,PfE,remarks,quoted
 171764,2025-02-11 12:52:49,A10-0003/2025,,A10–0003/2025 – Anouk Van Brug – recital H/2,538,83,21,9,20,PfE,ADOPTED,ECON,RCV,,2/RCV,PfE,remarks,quoted
 171785,2025-02-10 17:16:28,agenda-2025-02-10,,Wednesday’s agenda – Request by the ESN Group,99,317,22,162,25,,REJECTED,,RCV,,RCV,,,
@@ -1336,40 +1336,40 @@ identifier,date,report,desc,title,for,against,abstention,no_show,excused,request
 172166,2025-03-12 12:07:14,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – § 3 – Am 15/2,188,460,19,12,5,"ECR, PfE",REJECTED,ECON,RCV,,2/RCV,ECR,remarks,quoted
 172168,2025-03-12,A10-0022/2025,,§ 3/1,,,,679,5,ECR,ADOPTED,ECON,HAND,,1,ECR,remarks,quoted
 172169,2025-03-12 12:07:31,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – § 3/2,465,187,16,11,5,ECR,ADOPTED,ECON,RCV,,2/RCV,ECR,remarks,quoted
-172170,2025-03-12 12:07:46,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – § 4 – Am 3,115,508,46,10,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
-172171,2025-03-12 12:08:00,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 4 – Am 4,139,392,139,9,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
+172170,2025-03-12 12:07:46,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – § 4 – Am 3,115,508,46,10,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
+172171,2025-03-12 12:08:00,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 4 – Am 4,139,392,139,9,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
 172172,2025-03-12,A10-0022/2025,,§ 5 – 16,,,,679,5,PfE,REJECTED,ECON,HAND,,,,api,amendment
-172173,2025-03-12 12:08:18,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 5 – Am 5,112,531,29,7,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
+172173,2025-03-12 12:08:18,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 5 – Am 5,112,531,29,7,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
 172175,2025-03-12,A10-0022/2025,,§ 8/1,,,,679,5,PfE,ADOPTED,ECON,HAND,,1,PfE,remarks,without-words
 172176,2025-03-12,A10-0022/2025,,§ 8/2,,,,679,5,PfE,ADOPTED,ECON,HAND,,2,PfE,remarks,words
-172177,2025-03-12 12:08:43,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 9 – Am 6,122,506,51,0,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
+172177,2025-03-12 12:08:43,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 9 – Am 6,122,506,51,0,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
 172179,2025-03-12 12:08:56,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – § 10/1,525,129,19,6,5,ECR,ADOPTED,ECON,RCV,,1/RCV,ECR,remarks,quoted
 172180,2025-03-12 12:09:07,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – § 10/2,535,72,71,1,5,ECR,ADOPTED,ECON,RCV,,2/RCV,ECR,remarks,quoted
 172181,2025-03-12,A10-0022/2025,,§ 15 – 17,,,,679,5,PfE,REJECTED,ECON,HAND,,,,api,amendment
-172182,2025-03-12 12:09:24,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 21 – Am 7,109,556,13,1,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
-172183,2025-03-12 12:09:34,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 21 – Am 8,138,378,159,4,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
+172182,2025-03-12 12:09:24,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 21 – Am 7,109,556,13,1,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
+172183,2025-03-12 12:09:34,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 21 – Am 8,138,378,159,4,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
 172184,2025-03-12,A10-0022/2025,,§ 22 – 18,,,,679,5,PfE,REJECTED,ECON,HAND,,,,api,amendment
-172185,2025-03-12 12:09:52,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 23 – Am 9,115,543,21,0,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
-172186,2025-03-12 12:10:03,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 23 – Am 10,74,521,82,2,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
+172185,2025-03-12 12:09:52,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 23 – Am 9,115,543,21,0,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
+172186,2025-03-12 12:10:03,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 23 – Am 10,74,521,82,2,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
 172188,2025-03-12,A10-0022/2025,,§ 29/1,,,,679,5,ECR,ADOPTED,ECON,HAND,,1,ECR,remarks,without-words
 172189,2025-03-12 12:10:21,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – § 29/2,487,137,49,6,5,ECR,ADOPTED,ECON,RCV,,2/RCV,ECR,remarks,words
-172190,2025-03-12 12:10:33,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 31 – Am 11,103,531,44,1,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
+172190,2025-03-12 12:10:33,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 31 – Am 11,103,531,44,1,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
 172192,2025-03-12,A10-0022/2025,,§ 32/1,,,,679,5,ECR,ADOPTED,ECON,HAND,,1,ECR,remarks,without-words
 172193,2025-03-12 12:10:54,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – § 32/2,529,132,17,1,5,ECR,ADOPTED,ECON,RCV,,2/RCV,ECR,remarks,words
 172195,2025-03-12,A10-0022/2025,,§ 35/1,,,,679,5,PfE,ADOPTED,ECON,HAND,,1,PfE,remarks,quoted
 172196,2025-03-12 12:11:13,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – § 35/2,501,164,14,0,5,PfE,ADOPTED,ECON,RCV,,2/RCV,PfE,remarks,quoted
-172197,2025-03-12 12:11:25,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 35 – Am 12,122,504,50,3,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
-172198,2025-03-12 12:11:38,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 35 – Am 14,172,473,37,0,5,ECR,REJECTED,ECON,RCV,,RCV,,remarks,
+172197,2025-03-12 12:11:25,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 35 – Am 12,122,504,50,3,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
+172198,2025-03-12 12:11:38,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 35 – Am 14,172,473,37,0,5,ECR,REJECTED,ECON,RCV,,RCV,,remarks,amendment
 172199,2025-03-12,A10-0022/2025,,§ 38 – 19,,,,679,5,PfE,REJECTED,ECON,HAND,,,,api,amendment
-172200,2025-03-12 12:11:58,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 41 – Am 20,175,463,42,0,5,PfE,REJECTED,ECON,RCV,,RCV,,remarks,
+172200,2025-03-12 12:11:58,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After § 41 – Am 20,175,463,42,0,5,PfE,REJECTED,ECON,RCV,,RCV,,remarks,amendment
 172202,2025-03-12,A10-0022/2025,,Recital E/1,,,,679,5,PfE,ADOPTED,ECON,HAND,,1,PfE,remarks,without-words
 172203,2025-03-12,A10-0022/2025,,Recital E/2,,,,679,5,PfE,ADOPTED,ECON,HAND,,2,PfE,remarks,words
-172204,2025-03-12 12:12:23,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After recital F – Am 1,175,484,22,0,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
-172205,2025-03-12 12:12:36,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After recital K – Am 13,139,471,53,16,5,ECR,REJECTED,ECON,RCV,,RCV,,remarks,
+172204,2025-03-12 12:12:23,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After recital F – Am 1,175,484,22,0,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
+172205,2025-03-12 12:12:36,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After recital K – Am 13,139,471,53,16,5,ECR,REJECTED,ECON,RCV,,RCV,,remarks,amendment
 172207,2025-03-12,A10-0022/2025,,Recital N/1,,,,679,5,PfE,ADOPTED,ECON,HAND,,1,PfE,remarks,quoted
 172208,2025-03-12,A10-0022/2025,,Recital N/2,,,,679,5,PfE,ADOPTED,ECON,HAND,,2,PfE,remarks,quoted
 172209,2025-03-12,A10-0022/2025,,Recital P,,,,679,5,ECR,ADOPTED,ECON,HAND,,sep,,remarks,recital
-172210,2025-03-12 12:13:08,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After recital P – Am 2,129,499,55,0,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,
+172210,2025-03-12 12:13:08,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – After recital P – Am 2,129,499,55,0,5,The Left,REJECTED,ECON,RCV,,RCV,,remarks,amendment
 172211,2025-03-12 12:13:24,A10-0022/2025,,A10–0022/2025 – Fernando Navarrete Rojas – Motion for a resolution (as a whole),469,162,54,0,5,,ADOPTED,ECON,RCV,,RCV,,,summary
 172212,2025-03-12,A10-0023/2025,,§ 1 – 8,,,,679,5,"PfE, ECR",REJECTED,EMPL,HAND,,,,api,amendment
 172213,2025-03-12,A10-0023/2025,,§ 2 – 9,,,,679,5,"PfE, ECR",REJECTED,EMPL,HAND,,,,api,amendment
@@ -1551,20 +1551,20 @@ identifier,date,report,desc,title,for,against,abstention,no_show,excused,request
 172583,2025-03-12 13:25:55,RC-B10-0157/2025,,RC–B10–0157/2025 – recital P – Am 25,197,455,13,14,5,PfE,REJECTED,,RCV,,RCV,,remarks,amendment
 172584,2025-03-12 13:26:06,RC-B10-0157/2025,,RC–B10–0157/2025 – After recital P – Am 14,186,470,11,12,5,ESN,REJECTED,,RCV,,RCV,,remarks,amendment
 172585,2025-03-12 13:26:19,RC-B10-0157/2025,,RC–B10–0157/2025 – Motion for a resolution (as a whole),462,76,106,35,5,Renew,ADOPTED,,RCV,,RCV,,remarks,summary
-172586,2025-03-12 12:31:06,RC-B10-0156/2025,,RC–B10–0156/2025 – Before § 1 – Am 14,145,499,22,13,5,The Left,REJECTED,,RCV,,RCV,,remarks,
-172587,2025-03-12 12:31:17,RC-B10-0156/2025,,RC–B10–0156/2025 – Before § 1 – Am 15,99,510,46,24,5,The Left,REJECTED,,RCV,,RCV,,remarks,
-172588,2025-03-12 12:31:28,RC-B10-0156/2025,,RC–B10–0156/2025 – Before § 1 – Am 16,141,508,20,10,5,The Left,REJECTED,,RCV,,RCV,,remarks,
-172589,2025-03-12 12:31:40,RC-B10-0156/2025,,RC–B10–0156/2025 – Before § 1 – Am 17,112,535,28,4,5,The Left,REJECTED,,RCV,,RCV,,remarks,
-172590,2025-03-12 12:31:55,RC-B10-0156/2025,,RC–B10–0156/2025 – Before § 1 – Am 18,86,500,84,9,5,The Left,REJECTED,,RCV,,RCV,,remarks,
+172586,2025-03-12 12:31:06,RC-B10-0156/2025,,RC–B10–0156/2025 – Before § 1 – Am 14,145,499,22,13,5,The Left,REJECTED,,RCV,,RCV,,remarks,amendment
+172587,2025-03-12 12:31:17,RC-B10-0156/2025,,RC–B10–0156/2025 – Before § 1 – Am 15,99,510,46,24,5,The Left,REJECTED,,RCV,,RCV,,remarks,amendment
+172588,2025-03-12 12:31:28,RC-B10-0156/2025,,RC–B10–0156/2025 – Before § 1 – Am 16,141,508,20,10,5,The Left,REJECTED,,RCV,,RCV,,remarks,amendment
+172589,2025-03-12 12:31:40,RC-B10-0156/2025,,RC–B10–0156/2025 – Before § 1 – Am 17,112,535,28,4,5,The Left,REJECTED,,RCV,,RCV,,remarks,amendment
+172590,2025-03-12 12:31:55,RC-B10-0156/2025,,RC–B10–0156/2025 – Before § 1 – Am 18,86,500,84,9,5,The Left,REJECTED,,RCV,,RCV,,remarks,amendment
 172591,2025-03-12 12:32:08,RC-B10-0156/2025,,RC–B10–0156/2025 – § 1,622,32,15,10,5,"The Left, PfE, ECR",ADOPTED,,RCV,,RCV,,remarks,paragraph
 172592,2025-03-12 12:32:21,RC-B10-0156/2025,,RC–B10–0156/2025 – § 2,610,26,31,12,5,The Left,ADOPTED,,RCV,,RCV,,remarks,paragraph
 172594,2025-03-12 12:32:34,RC-B10-0156/2025,,RC–B10–0156/2025 – § 3/1,603,29,35,12,5,"The Left, PfE, ECR",ADOPTED,,RCV,,1/RCV,PfE,remarks,without-words
 172595,2025-03-12 12:32:46,RC-B10-0156/2025,,RC–B10–0156/2025 – § 3/2,474,135,62,8,5,"The Left, ECR, PfE",ADOPTED,,RCV,,2/RCV,PfE,remarks,words
-172596,2025-03-12 12:33:02,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 3 – Am 3,185,477,15,2,5,PfE,REJECTED,,RCV,,RCV,,remarks,
+172596,2025-03-12 12:33:02,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 3 – Am 3,185,477,15,2,5,PfE,REJECTED,,RCV,,RCV,,remarks,amendment
 172597,2025-03-12 12:33:15,RC-B10-0156/2025,,RC–B10–0156/2025 – § 4,535,78,54,12,5,The Left,ADOPTED,,RCV,,RCV,,remarks,paragraph
-172598,2025-03-12 12:33:26,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 4 – Am 1,113,523,35,8,5,The Left,REJECTED,,RCV,,RCV,,remarks,
-172599,2025-03-12 12:33:37,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 4 – Am 2,100,480,91,8,5,The Left,REJECTED,,RCV,,RCV,,remarks,
-172600,2025-03-12 12:33:51,RC-B10-0156/2025,,RC–B10–0156/2025 – § 5 – Am 19,225,394,54,6,5,"The Left, PfE",REJECTED,,RCV,,RCV,,remarks,
+172598,2025-03-12 12:33:26,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 4 – Am 1,113,523,35,8,5,The Left,REJECTED,,RCV,,RCV,,remarks,amendment
+172599,2025-03-12 12:33:37,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 4 – Am 2,100,480,91,8,5,The Left,REJECTED,,RCV,,RCV,,remarks,amendment
+172600,2025-03-12 12:33:51,RC-B10-0156/2025,,RC–B10–0156/2025 – § 5 – Am 19,225,394,54,6,5,"The Left, PfE",REJECTED,,RCV,,RCV,,remarks,amendment
 172602,2025-03-12 12:34:05,RC-B10-0156/2025,,RC–B10–0156/2025 – § 5/1,430,133,102,14,5,"PfE, ECR",ADOPTED,,RCV,,1/RCV,ECR,remarks,quoted
 172603,2025-03-12 12:34:17,RC-B10-0156/2025,,RC–B10–0156/2025 – § 5/2,494,88,92,5,5,"PfE, ECR",ADOPTED,,RCV,,2/RCV,ECR,remarks,quoted
 172604,2025-03-12 12:34:30,RC-B10-0156/2025,,RC–B10–0156/2025 – § 5/3,428,195,47,9,5,"PfE, ECR",ADOPTED,,RCV,,3/RCV,ECR,remarks,other
@@ -1574,16 +1574,16 @@ identifier,date,report,desc,title,for,against,abstention,no_show,excused,request
 172609,2025-03-12 12:35:23,RC-B10-0156/2025,,RC–B10–0156/2025 – § 6/4,393,234,44,8,5,"PfE, ECR, PPE",ADOPTED,,RCV,,4/RCV,"ECR, PPE, PfE",remarks,quoted
 172610,2025-03-12,RC-B10-0156/2025,,§ 6/5,,,,679,5,"ECR, PPE, PfE",ADOPTED,,HAND,,5,"ECR, PPE, PfE",remarks,quoted
 172611,2025-03-12,RC-B10-0156/2025,,§ 6/6,,,,679,5,"ECR, PPE, PfE",ADOPTED,,HAND,,6,"ECR, PPE, PfE",remarks,quoted
-172612,2025-03-12 12:35:46,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 7 – Am 20,122,481,71,5,5,The Left,REJECTED,,RCV,,RCV,,remarks,
-172613,2025-03-12 12:35:58,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 9 – Am 21,91,523,53,12,5,The Left,REJECTED,,RCV,,RCV,,remarks,
-172614,2025-03-12 12:36:11,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 9 – Am 22,83,495,93,8,5,The Left,REJECTED,,RCV,,RCV,,remarks,
+172612,2025-03-12 12:35:46,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 7 – Am 20,122,481,71,5,5,The Left,REJECTED,,RCV,,RCV,,remarks,amendment
+172613,2025-03-12 12:35:58,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 9 – Am 21,91,523,53,12,5,The Left,REJECTED,,RCV,,RCV,,remarks,amendment
+172614,2025-03-12 12:36:11,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 9 – Am 22,83,495,93,8,5,The Left,REJECTED,,RCV,,RCV,,remarks,amendment
 172615,2025-03-12 12:36:25,RC-B10-0156/2025,,RC–B10–0156/2025 – § 10,433,175,62,9,5,ECR,ADOPTED,,RCV,,RCV,,remarks,paragraph
-172616,2025-03-12 12:36:38,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 11 – Am 5,182,439,53,5,5,ECR,REJECTED,,RCV,,RCV,,remarks,
-172617,2025-03-12 12:36:52,RC-B10-0156/2025,,RC–B10–0156/2025 – § 12 – Am 23,143,492,36,8,5,"The Left, PfE, ECR",REJECTED,,RCV,,RCV,,remarks,
+172616,2025-03-12 12:36:38,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 11 – Am 5,182,439,53,5,5,ECR,REJECTED,,RCV,,RCV,,remarks,amendment
+172617,2025-03-12 12:36:52,RC-B10-0156/2025,,RC–B10–0156/2025 – § 12 – Am 23,143,492,36,8,5,"The Left, PfE, ECR",REJECTED,,RCV,,RCV,,remarks,amendment
 172618,2025-03-12 12:37:05,RC-B10-0156/2025,,RC–B10–0156/2025 – § 12,423,160,86,10,5,"PfE, ECR",ADOPTED,,RCV,,RCV,,remarks,paragraph
 172619,2025-03-12,RC-B10-0156/2025,,§ 13,,,,679,5,ECR,ADOPTED,,HAND,,sep,,remarks,paragraph
-172621,2025-03-12 12:39:45,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 13 – Am 10,159,461,46,13,5,ESN,REJECTED,,RCV,,RCV,,remarks,
-172622,2025-03-12 12:39:57,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 14 – Am 24,86,496,89,8,5,The Left,REJECTED,,RCV,,RCV,,remarks,
+172621,2025-03-12 12:39:45,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 13 – Am 10,159,461,46,13,5,ESN,REJECTED,,RCV,,RCV,,remarks,amendment
+172622,2025-03-12 12:39:57,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 14 – Am 24,86,496,89,8,5,The Left,REJECTED,,RCV,,RCV,,remarks,amendment
 172623,2025-03-12 12:40:11,RC-B10-0156/2025,,RC–B10–0156/2025 – § 15,480,137,52,10,5,The Left,ADOPTED,,RCV,,RCV,,remarks,paragraph
 172624,2025-03-12 12:40:24,RC-B10-0156/2025,,RC–B10–0156/2025 – After § 17 – Am 11,70,477,102,30,5,ESN,REJECTED,,RCV,,RCV,,remarks,amendment
 172626,2025-03-12,RC-B10-0156/2025,,§ 18/1,,,,679,5,"ECR, PfE",ADOPTED,,HAND,,1,"ECR, PfE",remarks,quoted
@@ -14542,8 +14542,8 @@ Article 75 – § 1 – 87",,,,591,3,ESN,LAPSED,DEVE,,,,,api,amendment
 201313,2026-11-26 13:06:46,RC-B10-0520/2026,,B10-0527/2026 (S&D) – Supporting EU cities’ candidacies to host a new United Nations pillar for the independent assessment and ethical governance of AI,,,,603,5,,LAPSED,,,B10-0527/2026,,,,summary
 201314,2026-11-26 13:06:46,RC-B10-0520/2026,,B10-0528/2026 (PPE) – Supporting EU cities’ candidacies to host a new United Nations pillar for the independent assessment and ethical governance of AI,,,,603,5,,LAPSED,,,B10-0528/2026,,,,summary
 201315,2026-11-26 13:06:46,RC-B10-0520/2026,,B10-0530/2026 (PfE) – Supporting EU cities’ candidacies to host a new United Nations pillar for the independent assessment and ethical governance of AI,,,,603,5,,LAPSED,,,B10-0530/2026,,,,summary
-201319,2026-11-26 12:08:13,C10-0258/2026,,C10-0258/2026 – Proposal to vote on amendments,240,346,9,8,5,,REJECTED,,RCV,,RCV,,,
-201321,2026-11-26 12:08:29,C10-0258/2026,,C10-0258/2026 – Provisional agreement – Am 34,341,224,31,7,5,,ADOPTED,,RCV,,RCV,,,
+201319,2026-11-26 12:08:13,C10-0258/2026,,– Proposal to vote on amendments,240,346,9,8,5,,REJECTED,,RCV,,RCV,,,
+201321,2026-11-26 12:08:29,C10-0258/2026,,– Provisional agreement – Am 34,341,224,31,7,5,,ADOPTED,,RCV,,RCV,,,
 201323,2026-11-26 13:06:46,C10-0258/2026,,Text as a whole – 34CP1,,,,603,5,,LAPSED,,,,,,,summary
 201332,2026-11-26 13:06:46,C10-0258/2026,,Article 1 – § 1 – point 2 – point b – 34PC4,,,,603,5,,LAPSED,,,,,,,
 201334,2026-11-26 13:06:46,C10-0258/2026,,Article 1 – § 1 – point 2 – after point b – 34CP5,,,,603,5,,LAPSED,,,,,,,
@@ -14670,23 +14670,23 @@ Article 75 – § 1 – 87",,,,591,3,ESN,LAPSED,DEVE,,,,,api,amendment
 201478,2026-11-26 13:06:46,RC-B10-0515/2026,,"B10-0543/2026 (ECR) – Case of Eritrean Swedish journalist Dawit Isaak, arbitrarily detained in Eritrea",,,,603,5,,LAPSED,,,B10-0543/2026,,,,summary
 201480,2026-11-26 13:06:46,B10-0515/2026,,§ 7/1,,,,603,5,ECR,ADOPTED,,HAND,,1,ECR,remarks,without-words
 201481,2026-11-26 13:06:46,B10-0515/2026,,§ 7/2,,,,603,5,ECR,ADOPTED,,HAND,,2,ECR,remarks,words
-201482,2026-11-26 12:03:25,B10-0515/2026,,RC-B10-0515/2026 – Motion for a resolution (as a whole),529,2,25,47,5,PPE,ADOPTED,,RCV,,RCV,,remarks,summary
-201483,2026-11-26 12:09:15,RC-B10-0533/2026,,RC-B10-0533/2026 – § 1 – Am 2,183,391,14,15,5,PfE,REJECTED,,RCV,,RCV,,remarks,amendment
-201484,2026-11-26 12:09:26,RC-B10-0533/2026,,RC-B10-0533/2026 – After § 8 – Am 5,118,444,15,26,5,ESN,REJECTED,,RCV,,RCV,,remarks,amendment
-201485,2026-11-26 12:09:39,RC-B10-0533/2026,,RC-B10-0533/2026 – After § 12 – Am 3,85,433,76,9,5,The Left,REJECTED,,RCV,,RCV,,remarks,amendment
-201486,2026-11-26 12:09:50,RC-B10-0533/2026,,RC-B10-0533/2026 – After recital J – Am 4,119,438,37,9,5,ESN,REJECTED,,RCV,,RCV,,remarks,amendment
-201487,2026-11-26 12:10:01,RC-B10-0533/2026,,RC-B10-0533/2026 – Recital N – Am 1,175,391,15,22,5,PfE,REJECTED,,RCV,,RCV,,remarks,amendment
-201488,2026-11-26 12:03:53,B10-0521/2026,,RC-B10-0521/2026 – § 3 – Am 1,167,264,125,47,5,Verts/ALE,REJECTED,,RCV,,RCV,,remarks,
-201489,2026-11-26 12:04:13,B10-0521/2026,,RC-B10-0521/2026 – § 4 – Am 2,199,284,85,35,5,Renew,REJECTED,,RCV,,RCV,,remarks,
-201490,2026-11-26 12:04:28,B10-0521/2026,,RC-B10-0521/2026 – Motion for a resolution (as a whole),469,9,87,38,5,Renew,ADOPTED,,RCV,,RCV,,remarks,summary
-201491,2026-11-26 12:04:50,B10-0516/2026,,RC-B10-0518/2026 – § 1 – Am 1,425,73,72,33,5,ECR,ADOPTED,,RCV,,RCV,,remarks,
-201492,2026-11-26 12:05:05,B10-0516/2026,,RC-B10-0518/2026 – § 6 – Am 2,294,215,62,32,5,"ECR, PfE",ADOPTED,,RCV,,RCV,,remarks,
+201482,2026-11-26 12:03:25,RC-B10-0515/2026,,– Motion for a resolution (as a whole),529,2,25,47,5,PPE,ADOPTED,,RCV,,RCV,,remarks,summary
+201483,2026-11-26 12:09:15,RC-B10-0533/2026,,– § 1 – Am 2,183,391,14,15,5,PfE,REJECTED,,RCV,,RCV,,remarks,amendment
+201484,2026-11-26 12:09:26,RC-B10-0533/2026,,– After § 8 – Am 5,118,444,15,26,5,ESN,REJECTED,,RCV,,RCV,,remarks,amendment
+201485,2026-11-26 12:09:39,RC-B10-0533/2026,,– After § 12 – Am 3,85,433,76,9,5,The Left,REJECTED,,RCV,,RCV,,remarks,amendment
+201486,2026-11-26 12:09:50,RC-B10-0533/2026,,– After recital J – Am 4,119,438,37,9,5,ESN,REJECTED,,RCV,,RCV,,remarks,amendment
+201487,2026-11-26 12:10:01,RC-B10-0533/2026,,– Recital N – Am 1,175,391,15,22,5,PfE,REJECTED,,RCV,,RCV,,remarks,amendment
+201488,2026-11-26 12:03:53,RC-B10-0521/2026,,– § 3 – Am 1,167,264,125,47,5,Verts/ALE,REJECTED,,RCV,,RCV,,remarks,
+201489,2026-11-26 12:04:13,RC-B10-0521/2026,,– § 4 – Am 2,199,284,85,35,5,Renew,REJECTED,,RCV,,RCV,,remarks,
+201490,2026-11-26 12:04:28,RC-B10-0521/2026,,– Motion for a resolution (as a whole),469,9,87,38,5,Renew,ADOPTED,,RCV,,RCV,,remarks,summary
+201491,2026-11-26 12:04:50,RC-B10-0518/2026,,– § 1 – Am 1,425,73,72,33,5,ECR,ADOPTED,,RCV,,RCV,,remarks,
+201492,2026-11-26 12:05:05,RC-B10-0518/2026,,– § 6 – Am 2,294,215,62,32,5,"ECR, PfE",ADOPTED,,RCV,,RCV,,remarks,
 201494,2026-11-26 13:06:46,B10-0518/2026,,§ 6/1,,,,603,5,PfE,LAPSED,,,,1/RCV,PfE,remarks,quoted
 201495,2026-11-26 13:06:46,B10-0518/2026,,§ 6/2,,,,603,5,PfE,LAPSED,,,,2,PfE,remarks,quoted
-201496,2026-11-26 12:05:24,B10-0516/2026,,RC-B10-0518/2026 – Motion for a resolution (as a whole),441,47,86,29,5,Renew,ADOPTED,,RCV,,RCV,,remarks,summary
+201496,2026-11-26 12:05:24,RC-B10-0518/2026,,– Motion for a resolution (as a whole),441,47,86,29,5,Renew,ADOPTED,,RCV,,RCV,,remarks,summary
 201497,2026-11-26 13:06:46,B10-0507/2026,,After § 3 – 5,,,,603,5,The Left,LAPSED,,,B-10-2026-0507-AM-5,RCV,,remarks,amendment
 201498,2026-11-26 13:06:46,B10-0507/2026,,After recital F – 2,,,,603,5,The Left,LAPSED,,,B-10-2026-0507-AM-2,RCV,,remarks,amendment
-201499,2026-11-26 12:07:52,C10-0258/2026,,C10-0258/2026 – Rejection – Am 33,136,398,61,8,5,The Left,REJECTED,,RCV,,RCV,,remarks,
+201499,2026-11-26 12:07:52,C10-0258/2026,,– Rejection – Am 33,136,398,61,8,5,The Left,REJECTED,,RCV,,RCV,,remarks,
 201500,2026-11-26 13:06:46,C10-0258/2026,,Article 1 – § 1 – before point 1 – 43,,,,603,5,,LAPSED,,,,RCV,,,
 201501,2026-11-26 13:06:46,C10-0258/2026,,Article 1 – § 1 – before point 1 – 44,,,,603,5,,LAPSED,,,,RCV,,,
 201502,2026-11-26 13:06:46,C10-0258/2026,,Article 1 – § 1 – before point 1 – 45,,,,603,5,,LAPSED,,,,RCV,,,
@@ -14701,14 +14701,14 @@ Article 75 – § 1 – 87",,,,591,3,ESN,LAPSED,DEVE,,,,,api,amendment
 201510,2026-11-26 13:06:46,C10-0258/2026,,Recital 7 – 41,,,,603,5,,LAPSED,,,,RCV,,,
 201511,2026-11-26 13:06:46,C10-0258/2026,,After recital 7 – 35,,,,603,5,,LAPSED,,,,RCV,,,
 201512,2026-11-26 13:06:46,C10-0258/2026,,Recital 10 – 42,,,,603,5,,LAPSED,,,,RCV,,,
-201513,2026-11-26 12:10:38,RC-B10-0520/2026,,RC-B10-0520/2026 – § 4 – Am 14,197,371,22,13,5,ECR,REJECTED,,RCV,,RCV,,remarks,amendment
+201513,2026-11-26 12:10:38,RC-B10-0520/2026,,– § 4 – Am 14,197,371,22,13,5,ECR,REJECTED,,RCV,,RCV,,remarks,amendment
 201515,2026-11-26 13:06:46,B10-0520/2026,,§ 4/1,,,,603,5,PfE,ADOPTED,,HAND,,1,PfE,remarks,quoted
 201516,2026-11-26 13:06:46,B10-0520/2026,,§ 4/2,,,,603,5,PfE,ADOPTED,,HAND,,2,PfE,remarks,quoted
-201517,2026-11-26 12:11:02,RC-B10-0520/2026,,RC-B10-0520/2026 – After § 4 – Am 3,193,379,20,11,5,,REJECTED,,RCV,,RCV,,,amendment
-201519,2026-11-26 12:12:25,RC-B10-0520/2026,,RC-B10-0520/2026 – After § 7 – Am 4,181,378,27,17,5,,REJECTED,,RCV,,RCV,,,amendment
-201520,2026-11-26 12:12:37,RC-B10-0520/2026,,RC-B10-0520/2026 – After § 7 – Am 5,180,373,24,26,5,,REJECTED,,RCV,,RCV,,,amendment
-201521,2026-11-26 12:13:01,RC-B10-0520/2026,,RC-B10-0520/2026 – Recital A,410,115,64,14,5,PfE,ADOPTED,,RCV,,RCV,,remarks,recital
-201522,2026-11-26 12:13:13,RC-B10-0520/2026,,RC-B10-0520/2026 – Recital C – Am 8,209,356,21,17,5,ECR,REJECTED,,RCV,,RCV,,remarks,amendment
-201523,2026-11-26 12:13:41,RC-B10-0520/2026,,RC-B10-0520/2026 – Recital F – Am 12,201,363,23,16,5,ECR,REJECTED,,RCV,,RCV,,remarks,amendment
-201524,2026-11-26 12:13:54,RC-B10-0520/2026,,RC-B10-0520/2026 – After recital F – Am 1,179,387,18,19,5,,REJECTED,,RCV,,RCV,,,amendment
-201525,2026-11-26 12:14:05,RC-B10-0520/2026,,RC-B10-0520/2026 – After recital F – Am 2,184,375,20,24,5,,REJECTED,,RCV,,RCV,,,amendment
+201517,2026-11-26 12:11:02,RC-B10-0520/2026,,– After § 4 – Am 3,193,379,20,11,5,,REJECTED,,RCV,,RCV,,,amendment
+201519,2026-11-26 12:12:25,RC-B10-0520/2026,,– After § 7 – Am 4,181,378,27,17,5,,REJECTED,,RCV,,RCV,,,amendment
+201520,2026-11-26 12:12:37,RC-B10-0520/2026,,– After § 7 – Am 5,180,373,24,26,5,,REJECTED,,RCV,,RCV,,,amendment
+201521,2026-11-26 12:13:01,RC-B10-0520/2026,,– Recital A,410,115,64,14,5,PfE,ADOPTED,,RCV,,RCV,,remarks,recital
+201522,2026-11-26 12:13:13,RC-B10-0520/2026,,– Recital C – Am 8,209,356,21,17,5,ECR,REJECTED,,RCV,,RCV,,remarks,amendment
+201523,2026-11-26 12:13:41,RC-B10-0520/2026,,– Recital F – Am 12,201,363,23,16,5,ECR,REJECTED,,RCV,,RCV,,remarks,amendment
+201524,2026-11-26 12:13:54,RC-B10-0520/2026,,– After recital F – Am 1,179,387,18,19,5,,REJECTED,,RCV,,RCV,,,amendment
+201525,2026-11-26 12:14:05,RC-B10-0520/2026,,– After recital F – Am 2,184,375,20,24,5,,REJECTED,,RCV,,RCV,,,amendment

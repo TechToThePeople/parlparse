@@ -123,7 +123,9 @@ async function main() {
       .filter((f) => f.endsWith(".xml.zip"))
       .map((f) => f.replace(".xml.zip", ""))
       .sort();
-    const only = argv.date ? [String(argv.date)] : dates;
+    // the positional (`run({ _: [date] })`, what update.js passes) and --date
+    // both scope it; without either, every cached document is re-applied
+    const only = input ? [String(input)] : dates;
     let corrected = 0;
     for (const date of only) {
       if (!fs.existsSync(path.join(dir, `${date}.xml.zip`))) continue;
