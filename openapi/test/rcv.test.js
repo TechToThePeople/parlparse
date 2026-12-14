@@ -16,6 +16,8 @@ const fp = require("./fingerprint");
 
 const WORK_TYPE = "VOTE_ROLLCALL_PLENARY";
 const SHOULD_UPDATE = process.env.UPDATE_FIXTURES === "1";
+// these hit the EP API: only with `npm test -- --remote` (openapi/test/run.js)
+const LIVE = process.env.LIVE === "1";
 
 // Known test dates for which we have fixtures
 const TEST_CASES = [
@@ -25,52 +27,57 @@ const TEST_CASES = [
 
 describe("rcv — Roll-call vote data change detection", () => {
   for (const { id, date } of TEST_CASES) {
-    it(`fingerprint matches fixture for ${date} (${id})`, async () => {
-      // 1. Load existing fixture
-      const fixture = fp.loadFingerprint("rcv", id);
+    it(
+      `fingerprint matches fixture for ${date} (${id})`,
+      { skip: !LIVE },
+      async () => {
+        // 1. Load existing fixture
+        const fixture = fp.loadFingerprint("rcv", id);
 
-      // 2. Fetch fresh data from the live API
-      console.error(`  fetching decisions for ${date}…`);
-      const meeting = await lib.fetchMeetingByDate(date);
-      assert.ok(meeting, `No plenary meeting found for ${date}`);
+        // 2. Fetch fresh data from the live API
+        console.error(`  fetching decisions for ${date}…`);
+        const meeting = await lib.fetchMeetingByDate(date);
+        assert.ok(meeting, `No plenary meeting found for ${date}`);
 
-      const decisionsJson = await lib.fetchDecisions(meeting.activity_id);
-      const decisions = (decisionsJson.data || []).map(normalizeRcvDecision);
+        const decisionsJson = await lib.fetchDecisions(meeting.activity_id);
+        const decisions = (decisionsJson.data || []).map(normalizeRcvDecision);
 
-      const freshData = {
-        meta: {
-          document_id: id,
-          date,
-          sitting_id: meeting.activity_id,
-        },
-        decisions,
-      };
+        const freshData = {
+          meta: {
+            document_id: id,
+            date,
+            sitting_id: meeting.activity_id,
+          },
+          decisions,
+        };
 
-      // 3. Compute fingerprint
-      const freshFp = fp.fingerprintRcv(freshData);
-      assert.ok(freshFp, "Failed to compute fingerprint");
+        // 3. Compute fingerprint
+        const freshFp = fp.fingerprintRcv(freshData);
+        assert.ok(freshFp, "Failed to compute fingerprint");
 
-      // 4. Handle fixture update
-      if (SHOULD_UPDATE) {
-        fp.saveFingerprint("rcv", id, freshFp);
-        console.error(`  ✅ fixture updated for ${id}`);
-        return;
-      }
+        // 4. Handle fixture update
+        if (SHOULD_UPDATE) {
+          fp.saveFingerprint("rcv", id, freshFp);
+          console.error(`  ✅ fixture updated for ${id}`);
+          return;
+        }
 
-      // 5. Compare against fixture
-      if (!fixture) {
-        // No fixture exists — save one and warn
-        fp.saveFingerprint("rcv", id, freshFp);
-        console.error(`  📸 new fixture saved for ${id} (no previous fixture)`);
-        return;
-      }
+        // 5. Compare against fixture
+        if (!fixture) {
+          // No fixture exists — save one and warn
+          fp.saveFingerprint("rcv", id, freshFp);
+          console.error(
+            `  📸 new fixture saved for ${id} (no previous fixture)`
+          );
+          return;
+        }
 
-      try {
-        assert.deepStrictEqual(freshFp, fixture);
-      } catch (err) {
-        // Enhance error with a human-readable change summary
-        const changes = diffFingerprints(fixture, freshFp);
-        const msg = `
+        try {
+          assert.deepStrictEqual(freshFp, fixture);
+        } catch (err) {
+          // Enhance error with a human-readable change summary
+          const changes = diffFingerprints(fixture, freshFp);
+          const msg = `
 ❌ API data changed for ${id} (${date})
 
 ${changes}
@@ -78,14 +85,15 @@ ${changes}
 To accept this as the new baseline:
   UPDATE_FIXTURES=1 node --test openapi/test/rcv.test.js
 `;
-        throw new assert.AssertionError({
-          message: msg,
-          actual: freshFp,
-          expected: fixture,
-          operator: "deepStrictEqual",
-        });
+          throw new assert.AssertionError({
+            message: msg,
+            actual: freshFp,
+            expected: fixture,
+            operator: "deepStrictEqual",
+          });
+        }
       }
-    });
+    );
   }
 });
 

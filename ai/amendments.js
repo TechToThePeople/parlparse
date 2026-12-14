@@ -33,6 +33,9 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 const minimist = require("minimist");
 const db = require("../lib/db");
+const { toRules } = require("../lib/markdown");
+const { isDocumentRef } = require("../lib/refs");
+const { clause } = require("../lib/dates");
 const { apiFetch } = require("../openapi/lib");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -40,7 +43,6 @@ const AMEND_DIR = path.join(ROOT, "data", "content", "amendments");
 const TMP_DIR = path.join(ROOT, "data", "tmp");
 const DOCEO = "https://www.europarl.europa.eu/doceo/document";
 // the open data host: the amendment lists live here, not behind the WAF
-const BASE = "https://data.europarl.europa.eu";
 // the files themselves are served from redmapl3: data.europarl.europa.eu answers
 // 302 to curl but 500 to node's fetch, so the media host is used directly
 const MEDIA = "https://redmapl3.europarl.europa.eu/RedmapFront/media";
@@ -189,18 +191,11 @@ const yearLists = new Map();
 
 async function amendmentList(year) {
   if (yearLists.has(year)) return yearLists.get(year);
-  // the enumeration is the expensive part (a year has ~1,000 documents and the
-  // later pages are slow), so it is kept on disk between runs
+  // asked again on every run: the disk file used to be the answer for good, so a
+  // range published after it was written stayed invisible (am 261 of
+  // A10-0272/2025, voted three weeks after AM-259-260 had been saved). It is now
+  // only what comes back when the API cannot be reached.
   const cache = path.join(AMEND_DIR, `list-${year}.json`);
-  if (!argv.force && fs.existsSync(cache)) {
-    try {
-      const ids = JSON.parse(fs.readFileSync(cache, "utf8"));
-      yearLists.set(year, ids);
-      return ids;
-    } catch {
-      // a half-written cache is no cache
-    }
-  }
   const ids = [];
   try {
     for (let offset = 0; ; offset += 500) {
@@ -215,23 +210,22 @@ async function amendmentList(year) {
       if (batch.length < 500) break;
     }
   } catch (e) {
-    // a cached list is better than none: the caller falls back to what it has
-    if (fs.existsSync(cache)) {
-      console.warn(
-        `   ⚠️  ${year}: list unavailable (${e.message}), using the cache`
-      );
-      let cached = [];
-      try {
-        cached = JSON.parse(fs.readFileSync(cache, "utf8"));
-      } catch {
-        cached = [];
-      }
-      if (!cached.length) throw e;
-      yearLists.set(year, cached);
-      return cached;
+    // a cached list is better than none
+    let cached = [];
+    try {
+      cached = JSON.parse(fs.readFileSync(cache, "utf8"));
+    } catch {
+      cached = [];
     }
-    throw e;
+    if (!cached.length) throw e;
+    console.warn(
+      `   ⚠️  ${year}: list unavailable (${e.message}), using the cache`
+    );
+    yearLists.set(year, cached);
+    return cached;
   }
+  if (!ids.length)
+    throw new Error(`${year}: the API returned no amendment list`);
   console.log(`   📚 ${year}: ${ids.length} amendment list(s)`);
   fs.mkdirSync(AMEND_DIR, { recursive: true });
   fs.writeFileSync(cache, JSON.stringify(ids));
@@ -249,7 +243,9 @@ async function amendmentDocuments(eli) {
     .filter((id) => id.startsWith(prefix))
     .sort()
     .map((id) => ({
-      name: `${id}_en.docx`,
+      // the cache file's name, not the download URL's: the markdown on disk is
+      // keyed on this and the files already saved before this fix use _EN
+      name: `${id}_EN.docx`,
       urls: DIST_AMEND.map((dir) => `${MEDIA}/${dir}/${id}/${id}_en.docx`),
     }));
 }
@@ -429,8 +425,23 @@ async function processReport(reference, votes) {
 
   // 1. the amendments tabled in plenary are published as range documents, and
   //    they carry the numbering the vote names use ("Après le § 64 - Am 25")
-  const docs = argv.force ? [] : cachedDocuments(eli);
-  const list = docs.length ? docs : await amendmentDocuments(eli);
+  // the ranges on disk are a cache of the API's list, not a substitute for it:
+  // using them alone is why a range published after the first download of a
+  // report was never fetched
+  const cached = argv.force ? [] : cachedDocuments(eli);
+  let list = [];
+  try {
+    list = await amendmentDocuments(eli);
+  } catch (e) {
+    if (!cached.length) throw e;
+    console.warn(
+      `   ⚠️  ${reference}: ${e.message}, using ${cached.length} range(s) on disk`
+    );
+    list = cached;
+  }
+  const known = new Set(list.map((d) => d.name.toLowerCase()));
+  for (const doc of cached)
+    if (!known.has(doc.name.toLowerCase())) list.push(doc);
   if (list.length)
     console.log(`   📑 ${reference}: ${list.length} amendment document(s)`);
   for (const doc of list) {
@@ -502,7 +513,7 @@ async function processReport(reference, votes) {
     }
     // a block vote can carry dozens of amendments: keep the page readable, the
     // text stays verbatim up to the cut
-    let text = found.map((f) => f.text).join(" / ");
+    let text = toRules(found.map((f) => f.text).join(" / "));
     if (text.length > 4000)
       text = text.slice(0, text.lastIndexOf(" ", 4000)) + " …";
     const section =
@@ -539,6 +550,7 @@ async function processReport(reference, votes) {
 }
 
 async function main() {
+  const dayFilter = clause("r.date", argv.dates);
   const rows = await db.raw(
     `SELECT r.id, r.ref, r.name, r.doc_ref, r.amendment_number
        FROM rollcalls r
@@ -549,14 +561,18 @@ async function main() {
              OR r.name GLOB '* [–-] [0-9]*' OR r.name GLOB '§ * – *'
              OR r.doc_ref LIKE '%-AM-%')
       ${argv.ref ? "AND r.ref = ?" : ""}
+      ${dayFilter.sql}
       -- newest vote first: the refs are taken in the order they appear, so the
       -- most recent report is fetched first
       ORDER BY r.date DESC, r.id DESC`,
-    argv.ref ? [argv.ref] : []
+    [...(argv.ref ? [argv.ref] : []), ...dayFilter.bindings]
   );
 
   const byRef = new Map();
   for (const row of rows) {
+    // the budget drafts have no published amendment documents: their reference is
+    // one this repo invented, and no amount of fetching will fill it
+    if (!isDocumentRef(row.ref || row.doc_ref)) continue;
     if (!byRef.has(row.ref)) byRef.set(row.ref, []);
     byRef.get(row.ref).push(row);
   }

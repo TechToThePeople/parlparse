@@ -16,6 +16,8 @@ const fp = require("./fingerprint");
 
 const WORK_TYPE = "VOTE_RESULTS_PLENARY";
 const SHOULD_UPDATE = process.env.UPDATE_FIXTURES === "1";
+// these hit the EP API: only with `npm test -- --remote` (openapi/test/run.js)
+const LIVE = process.env.LIVE === "1";
 
 const TEST_CASES = [
   { id: "PV-10-2024-07-17-VOT", date: "2024-07-17" },
@@ -24,65 +26,68 @@ const TEST_CASES = [
 
 describe("vot — Vote-results data change detection", () => {
   for (const { id, date } of TEST_CASES) {
-    it(`fingerprint matches fixture for ${date} (${id})`, async () => {
-      // 1. Load existing fixture
-      const fixture = fp.loadFingerprint("vot", id);
+    it(
+      `fingerprint matches fixture for ${date} (${id})`,
+      { skip: !LIVE },
+      async () => {
+        // 1. Load existing fixture
+        const fixture = fp.loadFingerprint("vot", id);
 
-      // 2. Fetch the document JSON-LD
-      console.error(`  fetching document ${id}…`);
-      const doc = await lib.fetchDocumentById(id);
-      const docData = doc.data ? doc.data[0] : doc;
+        // 2. Fetch the document JSON-LD
+        console.error(`  fetching document ${id}…`);
+        const doc = await lib.fetchDocumentById(id);
+        const docData = doc.data ? doc.data[0] : doc;
 
-      // 3. Find the English XML distribution
-      const xmlUrl = findEnglishXmlUrl(docData);
+        // 3. Find the English XML distribution
+        const xmlUrl = findEnglishXmlUrl(docData);
 
-      // 4. Fetch and parse the XML
-      let items = [];
-      if (xmlUrl) {
-        console.error(`  fetching XML…`);
-        const xmlRes = await fetch(xmlUrl);
-        assert.ok(xmlRes.ok, `XML fetch failed: ${xmlRes.status}`);
-        const xmlText = await xmlRes.text();
-        const parsed = await parseStringPromise(xmlText, {
-          explicitArray: false,
-          mergeAttrs: false,
-        });
-        items = extractItems(parsed);
-      }
+        // 4. Fetch and parse the XML
+        let items = [];
+        if (xmlUrl) {
+          console.error(`  fetching XML…`);
+          const xmlRes = await fetch(xmlUrl);
+          assert.ok(xmlRes.ok, `XML fetch failed: ${xmlRes.status}`);
+          const xmlText = await xmlRes.text();
+          const parsed = await parseStringPromise(xmlText, {
+            explicitArray: false,
+            mergeAttrs: false,
+          });
+          items = extractItems(parsed);
+        }
 
-      // 5. Build fresh data
-      const freshData = {
-        meta: {
-          document_id: id,
-          date,
-          xml_url: xmlUrl,
-        },
-        items,
-      };
+        // 5. Build fresh data
+        const freshData = {
+          meta: {
+            document_id: id,
+            date,
+            xml_url: xmlUrl,
+          },
+          items,
+        };
 
-      // 6. Compute fingerprint
-      const freshFp = fp.fingerprintVot(freshData);
-      assert.ok(freshFp, "Failed to compute fingerprint");
+        // 6. Compute fingerprint
+        const freshFp = fp.fingerprintVot(freshData);
+        assert.ok(freshFp, "Failed to compute fingerprint");
 
-      // 7. Handle fixture update
-      if (SHOULD_UPDATE) {
-        fp.saveFingerprint("vot", id, freshFp);
-        console.error(`  ✅ fixture updated for ${id}`);
-        return;
-      }
+        // 7. Handle fixture update
+        if (SHOULD_UPDATE) {
+          fp.saveFingerprint("vot", id, freshFp);
+          console.error(`  ✅ fixture updated for ${id}`);
+          return;
+        }
 
-      // 8. Compare against fixture
-      if (!fixture) {
-        fp.saveFingerprint("vot", id, freshFp);
-        console.error(`  📸 new fixture saved for ${id}`);
-        return;
-      }
+        // 8. Compare against fixture
+        if (!fixture) {
+          fp.saveFingerprint("vot", id, freshFp);
+          console.error(`  📸 new fixture saved for ${id}`);
+          return;
+        }
 
-      try {
-        assert.deepStrictEqual(freshFp, fixture);
-      } catch (err) {
-        const changes = diffVotFingerprints(fixture, freshFp);
-        const msg = `
+        try {
+          assert.deepStrictEqual(freshFp, fixture);
+        } catch (err) {
+          const changes = diffVotFingerprints(fixture, freshFp);
+          const msg = `
 ❌ API data changed for ${id} (${date})
 
 ${changes}
@@ -90,14 +95,15 @@ ${changes}
 To accept as new baseline:
   UPDATE_FIXTURES=1 node --test openapi/test/vot.test.js
 `;
-        throw new assert.AssertionError({
-          message: msg,
-          actual: freshFp,
-          expected: fixture,
-          operator: "deepStrictEqual",
-        });
+          throw new assert.AssertionError({
+            message: msg,
+            actual: freshFp,
+            expected: fixture,
+            operator: "deepStrictEqual",
+          });
+        }
       }
-    });
+    );
   }
 });
 

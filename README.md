@@ -114,7 +114,7 @@ Vocabulary worth knowing:
 | `data/cordon-total.csv` | `sql/cordon-total.sql` | `votes_in_common,total_votes,pct_of_total` (single row) |
 | `../10/data/explanation.json` | hand-written (`data/explanation.json`) | one text per vote type (`HAND`, `ELECTRONIC`, `SECRET`, `default`), shown by `vote.html` when a vote has no per-MEP record |
 | `../10/cards/<id>.json` + `.csv` | `cards.js` | metadata card per vote (`rollcalls.*` + `reports.title/url`, so it carries `method`, `outcome`, `committee`, `requested_by`) and its per-MEP positions. Every run refreshes the JSON of every card; the CSV is only written for `method='RCV'` rows and only rebuilt with `--force` (or when missing) |
-| `data/mep_rollcall.csv` | `rollcall.js` | `mepid,mep,result,group,identifier` (per-MEP votes; gzipped before pushing, not in `prod.sh`) |
+| `data/mep_rollcall.csv` | `rollcall.js` | `mepid,mep,result,group,identifier` (per-MEP votes). Generated, **not tracked**: 30 MB and it changes on every run, so the repository stopped keeping it (and its `.gz`/`.zip`) — `node rollcall.js` rebuilds it |
 
 Formats the site relies on:
 
@@ -182,6 +182,72 @@ Formats the site relies on:
 
 ## AI summaries (`ai/oeil.js`)
 
+`ai/` holds the passes that turn a published document into the text of a vote:
+`oeil.js` (the report, and its summary), `split.js` (paragraphs, recitals,
+citations), `amendments.js` (the range documents). Only `oeil.js` calls a model —
+the other two are deterministic parsers of the converted markdown.
+
+A summary has a fixed shape, because two readers depend on it:
+
+```markdown
+# a title of at most 12 words        (left out when it only repeats reports.title)
+## the description, 60–90 words      (the page description; stands alone)
+- three bullets: what changes, who it affects, one further concrete change
+```
+
+The bullets never say what happens next: no "next step", no later vote or
+deadline. That line is wrong within weeks and reads as fact on a page nobody
+revisits. The 420 summaries written before this rule had theirs removed (the
+substantive part of a mixed bullet kept, `- No next step stated.` dropped).
+
+The file `data/content/summary/<ref>.md` keeps that markdown whole. In the
+database the two headings become their own columns, because `reports.title` is the
+EP's own title and must stay that:
+
+| column | what |
+| --- | --- |
+| `reports.headline` | the `# ` line, one sentence |
+| `reports.lead` | the `## ` line — the description a page or a card can use |
+| `reports.summary` | the rest (the bullets) |
+
+A summary written before the headings existed has neither and is stored whole, as
+it was: the split applies to what is generated from now on, no backfill.
+
+The text attached to the votes (`rollcall_texts.kind = 'summary'`) is those three
+parts put back together without the `#`/`##` markers: a vote page renders line by
+line and would show them literally. The model sometimes writes the description as a
+bare paragraph, so `normaliseSummary()` puts the `##` back before the file is
+written.
+
+The prompts are files, not string literals: `ai/prompt/system.md`, `summary.md`,
+`chunk.md` (one part of a long document) and `merge.md` (the parts joined), with
+`{{text}}`, `{{parts}}`, `{{index}}`, `{{total}}` filled in. A change of wording
+only reaches the summaries already on disk with `--force-ai <ref>`.
+
+A `C10-*` reference is a Commission proposal (`C10-0258/2026`). The OpenAPI has no
+record of it — `C-10-2026-0258` answers 404 — but the EP hosts the COM document
+under RegData, and the WAF-guarded session reads it.
+
+**The C-number is not the COM number.** `C10-0258/2026` is COM(2026)0569, while
+COM(2026)0258 is a different document (Poland's recovery plan) — Parliament's
+receipt sequence and the Commission's sequence are independent, and they almost
+never coincide. The pairing lives in the VOT label
+(`… (COM(2026)0569 – C10-0258/2026 – 2026/0325(COD)) …`), which
+`ai/oeil.js`'s `commissionFile()` reads from the cached VOT XML; it never
+derives the COM from the C-number. A C10 with no VOT label is left unsolved, not
+guessed — the one known case is `C10-0178/2026`, a Council second-reading position
+(`11261/1/2026`, the ePrivacy child-abuse derogation) whose document is not a COM
+and is not fetched yet.
+
+```
+ai/oeil.js: C10-0258/2026
+  ⬇️  COM(2026)0258 (a Commission proposal)…
+  1 fetched, 1 summarised
+```
+
+The path is derivable from the reference:
+`…/commission_europeenne/com/<year>/<number>/COM_COM(<year>)<number>_EN.pdf`.
+
 Fetches a report, converts it to markdown and asks DeepSeek for a citizen-facing
 summary. Key from `DEEPSEEK_API_KEY` (environment or `.env` in the repo root).
 
@@ -232,6 +298,8 @@ upserts `rollcall_texts`), so it ends every run unless `--no-attach`.
 - the prompt tells the model to ignore the committee's own votes, the list of
   members who voted and the procedural references — how the text was adopted,
   not what it changes;
+- a motion's revised version is its own reference (`RC-B10-0146/2025/REV1`, a
+  document of its own on the API), so it is summarised like any other;
 - the run prints tokens used and an estimated cost; `401`/`402` abort, other
   errors skip the document. Existing files are kept unless `--force`.
 
@@ -242,11 +310,12 @@ upserts `rollcall_texts`), so it ends every run unless `--no-attach`.
 ```
 
 Three steps: `npm run db:migrate`, `openapi/update.js --days=2
---no-forthcoming --sync`, `sh prod.sh`.
+--no-forthcoming`, `sh prod.sh`.
 
-`--sync` is the whole check: **eight requests** (four documents for each of the
-last two sittings). If nothing is published it stops there — ~1.3 s, no writes — so
-it is safe to run every few minutes. When a document *is* new it imports it and
+The check is **eight requests** (four documents for each of the last two
+sittings) and importing is the default: `--no-db` is the check alone. When a
+sitting has nothing new the derived files are still rebuilt, which is the slow
+part of a quiet day (~1 min, all local). When a document *is* new it imports it and
 then, in the same process, refreshes `agenda.js --upcoming` (planned votes and
 times), `openapi/report.js` (report rows, procedure, subjects), `csv.js`,
 `cards.js` for those dates and `npm run majority:csv` (the SQL aggregates:
@@ -327,11 +396,12 @@ date        RCV  ATT  VOT  MIN  local
 nothing imports it (the minutes) · `—` not published · `?429`/`?net` the API
 refused to answer, which is never read as "not published".
 
-`--sync` then imports exactly what is missing, for each sitting:
+It imports what is missing, for each sitting, by default:
 
 ```sh
-node openapi/update.js --sync           # last 5 sitting dates
-node openapi/update.js --date 2026-11-23 --sync
+node openapi/update.js                  # last 3 sitting dates: check, import, rebuild
+node openapi/update.js --no-db          # the check alone, nothing written
+node openapi/update.js --date 2026-11-23
 ```
 
 `decisions.js -d <date>` first (it is what creates a row for hand and electronic
@@ -342,7 +412,7 @@ every whole-text vote), `ai/split.js`, `ai/amendments.js` — and finally `csv.j
 `cards.js --date` and `npm run majority:csv`. `update.sh` stays for the full run;
 this is the cheap path after a sitting.
 
-**The derived files are not conditional on an import.** A `--sync` that finds
+**The derived files are not conditional on an import.** A run that finds
 every document already here still runs them (it used to return before, so a vote
 imported by hand stayed out of the CSVs and the cards until the next full run).
 And when only the local part is wanted — after a manual `rcv.js`, say — `--local`
@@ -371,9 +441,49 @@ re-imports a partial vote. A date whose file is already cached is imported too �
 it used to return before that step, so any date downloaded but not imported kept
 its votes empty (303 roll-calls were affected).
 
-A roll-call vote can still have no per-MEP rows: `outcome = 'LAPSED'` (the
-amendment was never put to the vote) or `'WITHDRAWN'` — 398 of the 6,905. One more,
-172953, is simply absent from the RCV document although the VOT reports its counts.
+A vote with `outcome = 'LAPSED'` (the amendment was never put to the ballot —
+superseded, or the text it amended fell first) or `'WITHDRAWN'` (the group pulled
+its request) has **no method at all**: `rollcalls.method` is NULL for the 425 roll
+calls in that family, because the RCV document only lists votes that happened —
+no entry, no counts, no closing time, no per-MEP rows. The VOT confirms it
+(`result="LAPSED" resultType="ROLL_CALL"` is a request, not an event), and
+`openapi/decisions.js` / `openapi/vot-xml.js` now keep the column empty for those
+outcomes. `openapi/update.js` therefore counts 6,686 RCV rather than 7,111.
+
+The 1,453 lapsed hand-vote requests still carry `method = 'HAND'`; same argument,
+different pass (they were never in a results document either).
+
+One more, 172953, is simply absent from the RCV document although the VOT reports its counts.
+
+**Corrections (`positions.correction`).** An RCV document carries `<Intentions>`
+blocks beside the results: members whose vote was corrected after the count
+(`<Intentions.Result.For><Member.Name …>Metz</Member.Name>`). 249 cached documents
+hold 5,751 such blocks, 8,509 corrected positions in all. `lib/rollcall.js` applies
+them once the result lists of that vote are written — the corrected member is often
+*absent* from those lists, so the correction is the only record of the vote and has
+to be inserted, not patched:
+
+- `position` is what the machine recorded (`abstention` for Metz on 200575);
+- `correction` is what the EP corrected it to (`for`) — 7,345 of the 8,509 differ;
+  the other 1,164 exist only because of the correction and carry the same value in
+  both columns;
+- `eugroup` comes from the member's other rows (the `<Intentions>` block names no
+  group); 589 are still empty for members with no other row in the database.
+
+```sh
+node openapi/rcv.js --corrections            # every cached document
+node openapi/rcv.js --corrections --date 2026-11-24
+```
+
+It reads the cached XML and touches no result, so it is safe to re-run; `update.js`
+does it for each sitting it imports.
+
+```sql
+-- one corrected vote: what the machine said, what the EP corrected it to
+SELECT p.rollcall, r.name, p.mep_vote, p.position, p.correction, p.eugroup
+  FROM positions p JOIN rollcalls r ON r.id = p.rollcall
+ WHERE p.rollcall = 200575 AND p.mep_vote = 193292;   -- Metz, abstention → for
+```
 
 ## The procedure behind a report (`procedures`)
 
@@ -646,6 +756,13 @@ attached by two rules:
    with markitdown and kept in `data/content/amendments/`) — the amendments tabled
    in plenary.
 
+A converted document keeps its horizontal rules as a run of underscores — the
+line separating a text from its footnotes comes out as `______`, or `\_\_\_\_\_\_`
+once markitdown escapes it. `lib/markdown.js` turns that into `---` for both
+`ai/amendments.js` and `ai/split.js`, so a footnote block starts after a rule
+instead of after a wall of underscores (372 rows rewritten, 468 amendment and
+137 report markdown files carry the artefact).
+
 A table row's amendment is the **last** column: the first is empty for new text,
 so dropping empty cells shifts every amendment into it. The number comes from
 `rollcalls.amendment_number` — the VOT XML's own list (`4= 7=` identical
@@ -689,6 +806,22 @@ The markdown of every range document is kept in `data/content/amendments/`, and 
 run uses it: only a report with **nothing** saved is fetched (its page lists the
 documents), so re-running after a parser fix touches the network not at all.
 `--force` ignores the saved markdown and downloads again.
+
+**Very long amendments are summarised, not quoted.** A provisional agreement's
+amendment is the whole amended text, and a block vote joins dozens of amendments —
+both land in `rollcall_texts` as 2,500–4,000 characters of raw legalese (the first
+2,500 characters of a 131 KB consolidated directive for `Am 401` of
+`A10-0197/2025`). `ai/oeil.js --amendments` runs the same model with a different
+prompt (`ai/prompt/amendment.md`), which gets the report's title and plain-language
+summary for context and writes one paragraph plus three bullets into the vote's
+`rollcall_texts.text`. The row keeps `kind='amendment'` and flips `source` to
+`summary`, so a model-written text is never mistaken for a verbatim quote:
+
+```sh
+node ai/oeil.js --amendments --limit 20      # 2,500+ char texts, newest first
+```
+
+`openapi/update.js` runs it after `ai/amendments`, capped by `--ai-max-doc`.
 
 **Paragraphs (`ai/split.js`).** The resolution's paragraphs are the `1, 2, 3 …`
 run **after the first body heading**, where the body heading is
@@ -769,23 +902,24 @@ node ai/oeil.js --motions                    # fetch + summarise the missing mot
 ## Legacy pipeline (term 8/9, RCV XML only)
 
 Before the OpenAPI importer existed, everything came from scraped XML files and
-the steps below. They are still the way `positions` are filled, and `qa.sh`
-still depends on them.
+the steps below. Nothing in the current pipeline calls them — `openapi/rcv.js`
+fills `positions` now — and they are kept in `legacy/` for reference only:
+they are term 8/9 scripts, two of them not even valid JavaScript (`*.js.txt`).
 
 ```text
 0) prepare the list of meps
 cd /var/www/ep/ && gulp && node script/aliases.js
 
 1) parse the pages to get the list of documents
-node index.js     # attendance lists, votes, rollcall documents
-node report.js    # reports and motions tabled (A8-xx, B8-xxx)
+node index.js            # attendance lists, votes, rollcall documents
+node legacy/rollcall.js  # reports and motions tabled (A8-xx, B8-xxx)
 
 2) download the xml files (gzipped to save space)
-node download.js
+node legacy/download.js
 
 3) parse each xml
-node attendance.js
-node rollcall.js  # generates data/item_rollcall.csv and data/mep_rollcall.csv
+node legacy/attendance.js
+node legacy/rollcall.js  # generates data/item_rollcall.csv and data/mep_rollcall.csv
 ```
 
 Watch the mismatch warnings, e.g.
@@ -794,14 +928,14 @@ votes than the total mentioned in the file.
 
 ```text
 4) match the two MEP id spaces via the attendance lists
-sh qa.sh
-sh qa.sh   (yes, twice)
+sh legacy/qa.sh
+sh legacy/qa.sh   (yes, twice)
 # manual fixes end up in data/mepidmatch.csv, e.g.
 # 6782,Packet,ECR,530
-5) gzip data/mep_rollcall.csv before pushing
+5) data/mep_rollcall.csv is not in git (it is 30 MB and regenerated by legacy/rollcall.js)
 ```
 
-The queries in `qa.sh` use [q](https://github.com/harelba/q) (>1.4, older
+The queries in `legacy/qa.sh` use [q](https://github.com/harelba/q) (>1.4, older
 versions escape `"` wrongly).
 
 Schema snippets from that era (the current schema is in `openapi/SQL.md`):

@@ -124,6 +124,32 @@ node openapi/att.js 2024-07-16
 node openapi/att.js PV-10-2024-07-16-ATT
 ```
 
+### `node openapi/parties.js [--dry] [--no-wikidata] [--file <csv>]`
+
+Fills the `parties` table from `../10/data/parties.csv`, the site's list of
+national parties — there is no API for them, so this is the only source. The
+table keeps the identity only (`name`, `country`, `code`, `term`); the csv's
+qid, picture, twitter, acronym and eugroup stay in the csv.
+
+`code` is the table's UNIQUE key and the csv's `dxid` is neither unique nor
+always present, so the code is derived from country+name and a re-run updates
+the same rows. Joint lists that the csv repeats per group (GroenLinks-PvdA)
+become one row.
+
+It then fills the csv's empty `acronym`, `twitter` and `picture` cells from
+Wikidata (`P1813`, `P2002`, `P154`), and writes only the cells that were empty,
+so a run with nothing to fill writes nothing. Two guards: a row without a `q`
+is left alone (a human has to say which party it is), and a row whose qid label
+shares no distinctive word with the party name is skipped and printed, because
+a wrong qid would paste another party's name and logo onto it. `--no-wikidata`
+runs the table seed offline; `openapi/update.js --local` passes that for you.
+
+```sh
+node openapi/parties.js --dry
+node openapi/parties.js
+node openapi/parties.js --no-wikidata
+```
+
 ### `node openapi/decisions.js [<date> | --all]`
 
 Imports decisions from the OpenAPI into the `term10.db` database.

@@ -19,6 +19,7 @@
 
 const minimist = require("minimist");
 const db = require("../lib/db");
+const { cleanRef } = require("../lib/refs");
 const {
   fetchMeetingByDate,
   fetchDecisions,
@@ -154,7 +155,9 @@ async function fixRefs(dates) {
       if (!row) continue;
       checked++;
       if (row.ref === headingRef) continue;
-      await db("rollcalls").where("id", id).update({ ref: headingRef });
+      await db("rollcalls")
+        .where("id", id)
+        .update({ ref: cleanRef(headingRef) });
       fixed++;
       if (fixed <= 20)
         console.log(`   ${id}: ${row.ref || "(none)"} → ${headingRef}`);
@@ -421,16 +424,22 @@ async function processDate(dateStr) {
     const outcome =
       String(dec.decision_outcome || "").replace("def/ep-statuses/", "") ||
       null;
+    // LAPSED and WITHDRAWN mean the vote was never taken: a method would say how
+    // a vote was held that never happened
+    const held = !/^(LAPSED|WITHDRAWN)$/i.test(outcome || "");
 
     const row = {
       id,
       date: dateStr,
       name: title,
-      ref: docRef,
-      method,
+      ref: cleanRef(docRef) || null,
+      method: held ? method : null,
       outcome,
       requested_by: requestedBy,
-      doc_ref: detailedRef,
+      // the same value is who tabled the text, which requested_by stops being
+      // once the remarks name a group that asked for the vote
+      tabled_by: requestedBy,
+      doc_ref: cleanRef(detailedRef) || null,
       vote_type: voteType,
       for: dec.number_of_votes_favor ?? null,
       against: dec.number_of_votes_against ?? null,
@@ -449,6 +458,7 @@ async function processDate(dateStr) {
         .update({
           method: row.method,
           requested_by: row.requested_by,
+          tabled_by: row.tabled_by ?? existing.tabled_by ?? null,
           doc_ref: row.doc_ref,
           vote_type: row.vote_type,
           attendees: row.attendees,

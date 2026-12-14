@@ -35,6 +35,7 @@ const { spawnSync } = require("child_process");
 const minimist = require("minimist");
 const db = require("../lib/db");
 const { attachReference, attachAll } = require("./attach");
+const { isDocumentRef } = require("../lib/refs");
 const { fetchDocumentById, getWaf } = require("../openapi/lib");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -55,6 +56,9 @@ const PRICE_OUT = 0.6;
 // the model takes 1M tokens (~2.5M characters), so only very long reports are
 // chunked at all
 const CHUNK = 600000;
+// an amendment text at or past this length is a whole amended text or a block
+// vote, both of which read better as a summary than as raw legalese
+const AMENDMENT_SUMMARY_MIN = 2500;
 
 const argv = minimist(process.argv.slice(2), {
   boolean: [
@@ -66,13 +70,17 @@ const argv = minimist(process.argv.slice(2), {
     "attach",
     "report",
     "motions",
+    "amendments",
+    "cards",
     "help",
   ],
   string: ["model", "ai-max-doc"],
-  alias: { h: "help", a: "all", n: "limit" },
+  // forceAi is used all over the file; without the alias minimist only ever set
+  // argv["force-ai"] and --force-ai did nothing at all
+  alias: { h: "help", a: "all", n: "limit", "force-ai": "forceAi" },
   // every step on by default; --no-fetch / --no-ai / --no-attach turn one off.
   // A summary nobody can read is a summary nobody needs, so attach always runs.
-  default: { fetch: true, ai: true, attach: true },
+  default: { fetch: true, ai: true, attach: true, cards: false },
 });
 
 if (require.main === module && argv.help) {
@@ -89,8 +97,11 @@ Usage: node ai/oeil.js [<reference> | --all] [options]
   --no-fetch   use the markdown on disk only, download nothing
   --no-ai      stop before DeepSeek: fetch and convert, no tokens
   --no-attach  skip the attach pass that ends the run
+  --no-cards   do not rebuild the cards of the sittings a summary lands on
   --report     only the A/B/RC reports (the default with --motions)
   --motions    only the individual motions (B10-… tabled by a group)
+  --amendments summarise the very long amendment texts (a provisional agreement
+               or a block vote: 2,500+ chars), one paragraph and three bullets
   --help, -h   this text
 
 Needs DEEPSEEK_API_KEY, read from the environment or from .env in the repo root.
@@ -119,11 +130,44 @@ loadEnv();
 function eliId(reference) {
   const m = String(reference)
     .replace(/\/REV\d+$/, "")
-    .match(/^(RC-)?([AB])(\d+)-(\d+)\/(\d{4})$/);
+    .match(/^(RC-)?([ABC])(\d+)-(\d+)\/(\d{4})$/);
   if (!m) return null;
   // RC-B10-… is published as RC-10-…: no B, the term takes its place
   if (m[1]) return `RC-${m[3]}-${m[5]}-${m[4]}`;
   return `${m[2]}-${m[3]}-${m[5]}-${m[4]}`;
+}
+
+/**
+ * `A10-0164_2025` is the file name, not the reference: the database keys
+ * `reports.reference` on `A10-0164/2025`. Typing the underscore form used to
+ * create a second reports row that nothing could join on, and attach nothing.
+ */
+/**
+ * Accept a reference in any of its three spellings and return the database form
+ * (`A10-0164/2025`):
+ *
+ *   A10-0164/2025    the reports.reference key, already normal
+ *   A10-0164_2025    the summary-file name (underscores for slashes)
+ *   A-10-2025-0164   the doceo/ELI slug; RC-10-2025-0146 for a joint motion
+ */
+function normaliseReference(reference) {
+  const raw = String(reference || "").trim();
+  if (!raw) return raw;
+
+  // doceo slug, letter form: A-10-2025-0164, B-10-2024-0007, C-10-2026-0258
+  let m = raw.match(/^([ABC])-(\d+)-(\d{4})-(\d+)$/i);
+  if (m) return `${m[1].toUpperCase()}${m[2]}-${m[4]}/${m[3]}`;
+
+  // doceo slug, joint motion: RC-10-2025-0146 — no letter, the B is implicit
+  m = raw.match(/^RC-(\d+)-(\d{4})-(\d+)$/i);
+  if (m) return `RC-B${m[1]}-${m[3]}/${m[2]}`;
+
+  // summary-file form: A10-0164_2025 → A10-0164/2025 (REV kept)
+  const slashed = raw.replace(/_/g, "/");
+  if (/^(?:RC-)?[ABC]\d+-\d+\/\d{4}(?:\/REV\d+)?$/i.test(slashed))
+    return slashed;
+
+  return raw;
 }
 
 /** A10-0275/2026 → A10-0275_2026.md (the reference is the key everywhere). */
@@ -152,12 +196,26 @@ async function references() {
     .orderBy("reference");
   const refs = rows
     .map((r) => r.reference)
-    .filter((r) => /^(?:RC-)?[AB]\d+-\d{4}\/\d{4}$/.test(r));
+    // A10-0123/2024, RC-B10-0162/2025/REV1 (a revised motion is its own
+    // document), C10-0263/2025 (a Commission proposal with a document of its own)
+    .filter(isDocumentRef);
   // A reference with no vote and nothing on an agenda has nowhere a summary could
   // show: 61 orphan `A9-*` rows (term 9) were being summarised for nothing.
+  // --dates limits the queue to the sittings of this run
+  const days = Array.isArray(argv.dates)
+    ? argv.dates
+    : argv.dates
+    ? [argv.dates]
+    : [];
   const voted = new Set(
     (
-      await db.raw("select distinct ref from rollcalls where ref is not null")
+      await db.raw(
+        "select distinct ref from rollcalls where ref is not null" +
+          (days.length
+            ? ` and substr(date, 1, 10) in (${days.map(() => "?").join(", ")})`
+            : ""),
+        days
+      )
     ).map((r) => r.ref)
   );
   const planned = new Set(
@@ -171,15 +229,16 @@ async function references() {
   );
   const useful = refs.filter((r) => voted.has(r) || planned.has(r));
   const orphans = refs.length - useful.length;
-  if (orphans)
-    console.log(`   (${orphans} report(s) skipped: no vote, no agenda)`);
 
   // by default only what has no summary yet — no API call and no token for the
   // rest; --force walks every report again
   if (argv.force || argv.forceAi) return useful;
-  return useful.filter(
+  const list = useful.filter(
     (r) => !fs.existsSync(path.join(SUMMARY_DIR, fileName(r)))
   );
+  stats.summarisedBefore = useful.length - list.length;
+  stats.orphans = orphans;
+  return list;
 }
 
 /** The DOCX/PDF doceo serves when the document record names no distribution. */
@@ -206,6 +265,64 @@ async function doceoFile(eli) {
   return null;
 }
 
+/**
+ * A C-series reference is a Commission proposal (C10-0258/2026). The open data has
+ * no record of it — `C-10-2026-0258` answers 404 — but the EP hosts the COM
+ * document itself under RegData, and the WAF-guarded session can read it.
+ */
+/**
+ * A `C10-NNNN/YYYY` reference is a Commission proposal. The C-number is
+ * Parliament's receipt sequence and does **not** equal the COM number:
+ * "C10-0258/2026" is COM(2026)0569 (methane postponement), while COM(2026)0258 is
+ * a different document entirely (Poland's recovery plan). The only authoritative
+ * pairing is the VOT label: "… (COM(2026)0569 – C10-0258/2026 – 2026/0325(COD)) …".
+ */
+let comMap = null;
+function comMapping() {
+  if (comMap) return comMap;
+  comMap = new Map();
+  const dir = path.join(ROOT, "data", "VOT");
+  if (!fs.existsSync(dir)) return comMap;
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".xml"))) {
+    const xml = fs.readFileSync(path.join(dir, file), "utf8");
+    const re = /COM\((\d{4})\)\s*(\d{4})\s*[–-]\s*(C10-\d+\/\d{4})\s*[–-]\s*(\d{4}\/\d{4}\s*\([A-Z]+\))/g;
+    let m;
+    while ((m = re.exec(xml))) {
+      if (!comMap.has(m[3]))
+        comMap.set(m[3], {
+          com: `COM(${m[1]})${m[2]}`,
+          procedure: m[4].replace(/\s+/g, ""),
+        });
+    }
+  }
+  return comMap;
+}
+
+async function commissionFile(reference) {
+  if (!/^(?:RC-)?C\d+-\d+\/\d{4}$/.test(reference)) return null;
+  const entry = comMapping().get(reference);
+  if (!entry) {
+    console.warn(`   ⚠️  ${reference}: no COM number in the cached VOT labels`);
+    return null;
+  }
+  const m = entry.com.match(/^COM\((\d{4})\)(\d{4})$/);
+  const year = m[1];
+  const number = m[2];
+  const url =
+    "https://www.europarl.europa.eu/RegData/docs_autres_institutions/" +
+    `commission_europeenne/com/${year}/${number}/` +
+    `COM_COM(${year})${number}_EN.pdf`;
+  fs.mkdirSync(TMP_DIR, { recursive: true });
+  const dest = path.join(TMP_DIR, `COM_${year}_${number}_EN.pdf`);
+  if (!fs.existsSync(dest)) {
+    console.log(`   ⬇️  ${entry.com} (a Commission proposal)…`);
+    const res = await getWaf().downloadBuffer(url);
+    if (res.status !== 200 || !res.buffer) return null;
+    fs.writeFileSync(dest, res.buffer);
+  }
+  return { file: dest, url, format: "PDF", doc: {} };
+}
+
 /** Download the DOCX (preferred) or PDF of a report. Returns {file, url, doc}. */
 /** The document record `openapi/report.js` already stored, when it has one. */
 async function storedDocument(reference) {
@@ -223,6 +340,8 @@ async function storedDocument(reference) {
 async function fetchDocument(reference) {
   const eli = eliId(reference);
   if (!eli) return null;
+  // the C-series never reaches the API: go to the COM document directly
+  if (/^(?:RC-)?C\d+-/.test(reference)) return commissionFile(reference);
   // reports.raw holds the same JSON-LD record: no second metadata call
   let doc = await storedDocument(reference);
   if (!doc) {
@@ -232,11 +351,13 @@ async function fetchDocument(reference) {
     } catch (e) {
       // only a 404 means the API does not publish it; anything else is a failure
       // to read, which must not be reported as "no document"
-      if (e.status === 404) return null;
+      // a 404 is "the API does not publish it" — but doceo may still have the
+      // document (the C-series: a Commission proposal the open data never lists)
+      if (e.status === 404) return doceoFile(eli);
       throw e;
     }
   }
-  if (!doc) return null;
+  if (!doc) return doceoFile(eli);
 
   // English first; a few reports are published only in another language, and
   // the model reads those (it is told to answer in English either way)
@@ -349,40 +470,63 @@ async function documentMarkdown(reference) {
   return body;
 }
 
-const SYSTEM = `You explain decisions of the European Parliament to citizens who have no legal or EU background. Write plain English, short sentences, no jargon, no acronyms without expanding them, no preamble, no "this report" framing.
+// The prompts live in ai/prompt/*.md so they can be read and edited as prompts.
+const PROMPT_DIR = path.join(__dirname, "prompt");
 
-The text may be in a language other than English; answer in English regardless.
+function promptFile(name) {
+  return fs.readFileSync(path.join(PROMPT_DIR, `${name}.md`), "utf8").trim();
+}
 
-Ignore the procedural parts: the committee's own votes (the results of the vote in committee, the roll-call or show-of-hands results there), the list of members who voted, the composition of the committee, and the administrative references. They say how the text was adopted, not what it changes.`;
+const SYSTEM = promptFile("system");
 
-function summaryPrompt(text) {
-  return `Here is a report of the European Parliament.
+const fill = (template, values) =>
+  template.replace(/\{\{(\w+)\}\}/g, (_, key) => values[key] ?? "");
 
-${text}
+/** The title we already hold, so the model does not repeat it as a heading. */
+async function titleOf(reference) {
+  const row = await db("reports").where("reference", reference).first("title");
+  return (row && row.title) || "";
+}
 
-Write, in this order:
-1. one paragraph of 60 to 90 words explaining what this report changes, or what it asks for, in words a citizen can follow;
-2. three bullet points of at most 20 words each: what concretely changes, who it affects, what happens next.
-Do not invent facts that are not in the text. If the report only gives an opinion, say so plainly.`;
+function summaryPrompt(text, title) {
+  return fill(promptFile("summary"), { text, title });
 }
 
 function chunkPrompt(text, index, total) {
-  return `Part ${index + 1} of ${total} of a European Parliament report.
-
-${text}
-
-In at most 60 words, list only the concrete changes or positions stated in this part. No introduction.`;
+  return fill(promptFile("chunk"), { text, index: index + 1, total });
 }
 
-function mergePrompt(parts) {
-  return `You have summaries of the successive parts of the same European Parliament report.
+function mergePrompt(parts, title) {
+  return fill(promptFile("merge"), {
+    parts: parts.map((p, i) => `Part ${i + 1}: ${p}`).join("\n\n"),
+    title,
+  });
+}
 
-${parts.map((p, i) => `Part ${i + 1}: ${p}`).join("\n\n")}
-
-Write, in this order:
-1. one paragraph of 60 to 90 words explaining what this report changes, or asks for, in words a citizen can follow;
-2. three bullet points of at most 20 words each.
-Do not invent facts.`;
+/**
+ * The answer has a shape the readers rely on: an optional `# title`, then a
+ * `## description` (used as the page description), then the bullets. The model
+ * sometimes writes the description as a bare paragraph, so the heading is put back
+ * here rather than trusting the prompt alone.
+ */
+function normaliseSummary(answer) {
+  const lines = String(answer || "")
+    .trim()
+    .split("\n");
+  const out = [];
+  let seenDescription = false;
+  for (const line of lines) {
+    const bare = line.trim();
+    if (!seenDescription && bare && !bare.startsWith("#") && out.length) {
+      // the block right after the title (or at the top) is the description
+      out.push(`## ${bare}`);
+      seenDescription = true;
+      continue;
+    }
+    if (bare.startsWith("## ")) seenDescription = true;
+    out.push(line);
+  }
+  return out.join("\n").trim();
 }
 
 /** One DeepSeek call; returns the answer and accumulates the token counters. */
@@ -481,13 +625,14 @@ async function summarise(
   }
 
   const started = Date.now();
+  const title = await titleOf(reference);
   const body = markdown.trim();
   const parts = chunks(body, CHUNK);
   const tokens = { in: stats.tokensIn, out: stats.tokensOut };
 
   let answer;
   if (parts.length === 1) {
-    answer = await complete(summaryPrompt(body), { model });
+    answer = await complete(summaryPrompt(body, title), { model });
   } else {
     console.log(`   ✂️  ${reference}: ${parts.length} chunks`);
     const partial = [];
@@ -499,9 +644,10 @@ async function summarise(
         })
       );
     }
-    answer = await complete(mergePrompt(partial), { model });
+    answer = await complete(mergePrompt(partial, title), { model });
   }
 
+  answer = normaliseSummary(answer);
   fs.writeFileSync(dest, answer.trim() + "\n");
   await storeSummary(reference, answer, model);
   stats.summaries++;
@@ -534,11 +680,51 @@ const storeMotionVotes = storeWholeTextVotes;
  * the row is created then, with nothing but the reference — `openapi/report.js`
  * fills title, date and creator later, since it looks for rows with no url.
  */
+/**
+ * `# headline` and `## lead` become their own columns: `reports.title` is the EP's
+ * own title and must stay that, and a page description is not the same thing as the
+ * bullets. `reports.summary` keeps the rest. A summary written before the headings
+ * existed has neither, and is stored whole, as it was.
+ */
+function splitSummary(text) {
+  const lines = String(text || "")
+    .trim()
+    .split("\n");
+  let headline = null;
+  let lead = null;
+  const rest = [];
+  for (const line of lines) {
+    const bare = line.trim();
+    if (!headline && /^#\s+/.test(bare)) {
+      headline = bare.replace(/^#\s+/, "").trim();
+      continue;
+    }
+    if (!lead && /^##\s+/.test(bare)) {
+      lead = clip(bare.replace(/^##\s+/, "").trim(), 200);
+      continue;
+    }
+    rest.push(line);
+  }
+  return { headline, lead, summary: rest.join("\n").trim() };
+}
+
+/** Cut a string at `max` characters without splitting the last word. */
+function clip(text, max) {
+  const value = String(text || "").trim();
+  if (value.length <= max) return value;
+  const cut = value.slice(0, max);
+  const at = cut.lastIndexOf(" ");
+  return (at > max * 0.6 ? cut.slice(0, at) : cut).trim();
+}
+
 async function storeSummary(reference, text, model) {
   const body = String(text || "").trim();
   if (!body) return;
+  const parts = splitSummary(body);
   const fields = {
-    summary: body,
+    headline: parts.headline,
+    lead: parts.lead,
+    summary: parts.summary || body,
     summary_model: model || MODEL,
     summary_at: new Date().toISOString(),
   };
@@ -634,7 +820,9 @@ async function runList(list, model, attach) {
       }
       if (!markdown) {
         stats.failed++;
-        console.warn(`   ⚠️  ${reference}: no document published by the API`);
+        console.warn(
+          `   ⚠️  ${reference}: no document found (API, doceo, RegData)`
+        );
         continue;
       }
       if (!argv.ai) continue;
@@ -657,10 +845,142 @@ async function runList(list, model, attach) {
  * End of a run: the cost line, then the summaries on disk are attached to the
  * votes that arrived since they were written (--no-attach skips it).
  */
+/**
+ * A long amendment text — a provisional agreement is the whole amended text, a
+ * block vote is several amendments joined — reads better as a summary than as
+ * raw legalese. Same model, same chunking, different prompt: the report's title
+ * and plain-language summary give the context, the amendment stays the subject.
+ */
+async function amendmentContext(reference) {
+  const row = await db("reports")
+    .where("reference", reference)
+    .first("title", "headline", "lead", "summary");
+  if (!row) return { title: "", summary: "" };
+  return {
+    title: row.headline || row.title || "",
+    summary: [row.lead, row.summary].filter(Boolean).join(" ") || "",
+  };
+}
+
+async function amendmentQueue() {
+  const days = Array.isArray(argv.dates)
+    ? argv.dates
+    : argv.dates
+    ? [argv.dates]
+    : [];
+  const scoped = days.length
+    ? ` AND substr(r.date, 1, 10) IN (${days.map(() => "?").join(", ")})`
+    : "";
+  return db.raw(
+    `SELECT t.rollcall, t.text, t.chars, r.name, r.ref, r.date
+       FROM rollcall_texts t
+       JOIN rollcalls r ON r.id = t.rollcall
+      WHERE t.kind = 'amendment'
+        AND t.source <> 'summary'
+        AND t.chars >= ${AMENDMENT_SUMMARY_MIN}
+        ${scoped}
+      ORDER BY r.date DESC, r.id DESC`,
+    days
+  );
+}
+
+function amendmentPrompt(text, context) {
+  return fill(promptFile("amendment"), {
+    title: context.title,
+    summary: context.summary,
+    text,
+  });
+}
+
+async function summariseAmendments() {
+  const budget = aiBudget();
+  let spent = 0;
+  let list = await amendmentQueue();
+  if (argv.limit) list = list.slice(0, Number(argv.limit));
+  console.log(
+    `\n🧪 ${list.length} long amendment text(s), model ${
+      argv.ai ? argv.model || MODEL : "(none, --no-ai)"
+    }`
+  );
+  for (const [i, row] of list.entries()) {
+    console.log(`\n▸ [${i + 1}/${list.length}] ${row.name}`);
+    try {
+      if (!argv.ai) continue;
+      if (spent >= budget) {
+        stats.skipped++;
+        continue;
+      }
+      spent++;
+      const context = await amendmentContext(row.ref);
+      const parts = chunks(row.text, CHUNK);
+      let answer;
+      if (parts.length === 1) {
+        answer = await complete(amendmentPrompt(row.text, context), {
+          model: argv.model || MODEL,
+        });
+      } else {
+        console.log(`   ✂️  ${parts.length} chunks`);
+        const partial = [];
+        for (let j = 0; j < parts.length; j++)
+          partial.push(
+            await complete(chunkPrompt(parts[j], j, parts.length), {
+              model: argv.model || MODEL,
+              maxTokens: 200,
+            })
+          );
+        answer = await complete(mergePrompt(partial, context.title), {
+          model: argv.model || MODEL,
+        });
+      }
+      answer = String(answer).trim();
+      await db("rollcall_texts").where("rollcall", row.rollcall).update({
+        text: answer,
+        chars: answer.length,
+        // the row no longer holds the amendment: it holds a summary of it,
+        // and the vote page renders a summary as prose and bullets rather
+        // than as a quote under the amendment's section heading
+        kind: "summary",
+        section: null,
+        source: "summary",
+        updated_at: new Date().toISOString(),
+      });
+      stats.summaries++;
+    } catch (e) {
+      stats.failed++;
+      console.warn(`   ⚠️  ${row.name}: ${e.message}`);
+      if (/^DeepSeek (401|402)/.test(e.message)) process.exit(1);
+    }
+  }
+}
+
+/**
+ * The vote page reads a card file, not the database: a summary that only reached
+ * rollcall_texts does not show until `cards.js` rewrites the card of that sitting.
+ */
+async function refreshCards(since) {
+  // --no-cards is argv.cards === false in minimist, not argv["no-cards"]
+  if (argv.cards === false) return;
+  const days = (
+    await db.raw(
+      `SELECT DISTINCT substr(r.date, 1, 10) AS d
+         FROM rollcall_texts t JOIN rollcalls r ON r.id = t.rollcall
+        WHERE t.updated_at >= ?`,
+      [since]
+    )
+  ).map((row) => row.d);
+  if (!days.length) return;
+  const cards = require("../cards.js");
+  for (const date of days) await cards.run({ date });
+  console.log(`🃏 ${days.length} sitting(s) recarded: ${days.join(" ")}`);
+}
+
 async function finish() {
   reportCost();
   if (argv.attach) await attachExisting();
+  await refreshCards(startedAt);
 }
+
+const startedAt = new Date(Date.now() - 5000).toISOString();
 
 async function main() {
   if (argv["attach-only"]) {
@@ -678,7 +998,7 @@ async function main() {
     argv.ai = false;
   }
   const model = argv.model || MODEL;
-  const inputs = argv._.filter(Boolean);
+  const inputs = argv._.filter(Boolean).map(normaliseReference);
 
   // explicit references: attach the summary both as a report (by ref) and as a
   // motion (by doc_ref), which is what one reference can be
@@ -689,7 +1009,8 @@ async function main() {
       }`
     );
     await runList(
-      argv.force
+      // --force-ai regenerates too: it is the flag for "the prompt changed"
+      argv.force || argv.forceAi
         ? inputs
         : inputs.filter(
             (r) => !fs.existsSync(path.join(SUMMARY_DIR, fileName(r)))
@@ -704,6 +1025,13 @@ async function main() {
     return;
   }
 
+  // --amendments: summarise the very long amendment texts only
+  if (argv.amendments) {
+    await summariseAmendments();
+    await finish();
+    return;
+  }
+
   // --report / --motions restrict; both by default (and with --all)
   const reports = argv.report || !argv.motions;
   const motions = argv.motions || !argv.report;
@@ -712,9 +1040,12 @@ async function main() {
     let list = await references();
     if (argv.limit) list = list.slice(0, Number(argv.limit));
     console.log(
-      `📚 ${list.length} report(s), model ${
-        argv.ai ? model : "(none, --no-ai)"
-      }`
+      `📚 ${list.length} to summarise, ${
+        stats.summarisedBefore || 0
+      } already ` +
+        `there, ${stats.orphans || 0} with no vote or agenda, model ${
+          argv.ai ? model : "(none, --no-ai)"
+        }`
     );
     await runList(list, model, storeWholeTextVotes);
   }

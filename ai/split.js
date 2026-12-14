@@ -25,6 +25,9 @@ const fs = require("fs");
 const path = require("path");
 const minimist = require("minimist");
 const db = require("../lib/db");
+const { toRules } = require("../lib/markdown");
+const { isDocumentRef } = require("../lib/refs");
+const { clause } = require("../lib/dates");
 
 const ROOT = path.resolve(__dirname, "..");
 const OEIL_DIR = path.join(ROOT, "data", "content", "oeil");
@@ -236,7 +239,7 @@ async function processReport(reference, votes) {
           rollcall: vote.id,
           section: name,
           part: null,
-          text: found,
+          text: toRules(found),
           kind,
           source: "markdown",
           source_url: sourceUrl,
@@ -293,6 +296,9 @@ function markWords(paragraph, words, tag) {
 async function contextPass(rows) {
   const byRef = new Map();
   for (const row of rows) {
+    // "budget-2027" and titles are references this repo invented for votes no
+    // document carries: no markdown can ever fill them
+    if (!isDocumentRef(row.ref)) continue;
     if (!byRef.has(row.ref)) byRef.set(row.ref, []);
     byRef.get(row.ref).push(row);
   }
@@ -312,7 +318,7 @@ async function contextPass(rows) {
         continue;
       }
       const tag = row.kind === "without-words" ? "del" : "b";
-      const context = markWords(bucket[0].text, wordsOf(row), tag);
+      const context = toRules(markWords(bucket[0].text, wordsOf(row), tag));
       if (argv.dry) {
         console.log(`   ${row.rollcall} § ${n} → "${context.slice(0, 90)}…"`);
         written++;
@@ -328,6 +334,7 @@ async function contextPass(rows) {
 }
 
 async function main() {
+  const dayFilter = clause("r.date", argv.dates);
   const rows = await db.raw(
     `SELECT r.id, r.ref, r.name
        FROM rollcalls r
@@ -340,8 +347,9 @@ async function main() {
              OR r.name GLOB 'Article [0-9]*' OR r.name GLOB '* Article [0-9]*'
              OR r.name GLOB 'Citation *' OR r.name GLOB '* Citation *')
       ${argv.ref ? "AND r.ref = ?" : ""}
+      ${dayFilter.sql}
       ORDER BY r.ref, r.id`,
-    argv.ref ? [argv.ref] : []
+    [...(argv.ref ? [argv.ref] : []), ...dayFilter.bindings]
   );
 
   const byRef = new Map();

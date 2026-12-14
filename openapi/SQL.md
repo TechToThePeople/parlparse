@@ -328,7 +328,7 @@ Parliamentary reports referenced by roll-call votes.
 
 | Table | Purpose |
 |---|---|
-| `parties` | National political parties (name, country, code, term) |
+| `parties` | National political parties (name, country, code, term), seeded from `../10/data/parties.csv` by `openapi/parties.js` |
 | `bookmarks` | User bookmarks linking rollcalls to tags |
 | `notes` | User notes on specific roll-calls |
 | `tags` | Tag names for categorising roll-calls |

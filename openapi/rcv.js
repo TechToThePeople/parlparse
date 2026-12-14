@@ -103,6 +103,9 @@ const TERM = 10;
 
 async function main() {
   const { help, input, force, all } = parseOptions();
+  // --corrections (or run({ corrections: true })): re-apply the <Intentions>
+  // blocks of the cached documents and touch nothing else
+  const corrections = Boolean(argv.corrections);
 
   if (help) {
     printUsage(process.argv[1], "roll-call vote XML");
@@ -111,6 +114,31 @@ async function main() {
 
   const wantsCheck = process.argv.includes("--check");
   const wantsRefresh = process.argv.includes("--refresh");
+  if (corrections) {
+    // every cached RCV document, re-applying its <Intentions> blocks: they list
+    // the members whose vote was corrected, who are absent from the result lists
+    const dir = path.resolve(__dirname, "..", "data", "RCV");
+    const dates = fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith(".xml.zip"))
+      .map((f) => f.replace(".xml.zip", ""))
+      .sort();
+    // the positional (`run({ _: [date] })`, what update.js passes) and --date
+    // both scope it; without either, every cached document is re-applied
+    const only = input ? [String(input)] : dates;
+    let corrected = 0;
+    for (const date of only) {
+      if (!fs.existsSync(path.join(dir, `${date}.xml.zip`))) continue;
+      // force=false: the cached document is enough and nothing is re-downloaded
+      const r = await processDate(date, false);
+      corrected += r.corrected || 0;
+      if (r.corrected)
+        console.log(`   → ${date}: ${r.corrected} correction(s)`);
+    }
+    console.log(`\n✅ ${corrected} corrected position(s) applied`);
+    return;
+  }
+
   if (wantsCheck || wantsRefresh) {
     const stale = await staleDates();
     if (!wantsRefresh) {
@@ -152,18 +180,17 @@ async function main() {
     dates = [input];
   }
 
-  let totalOk = 0;
-  let totalSkip = 0;
+  const total = { votes: 0, positions: 0 };
 
   for (let i = 0; i < dates.length; i++) {
     const date = dates[i];
     if (dates.length > 1) console.log(`\n[${i + 1}/${dates.length}] ${date}`);
 
     const result = await processDate(date, force);
-    if (result === "ok") totalOk++;
-    else if (result === "skip") totalSkip++;
+    total.votes += result.votes;
+    total.positions += result.positions;
 
-    if (result === "ok" && dates.length > 1 && i < dates.length - 1) {
+    if (dates.length > 1 && i < dates.length - 1) {
       await new Promise((r) => setTimeout(r, 1500));
     }
   }
@@ -180,11 +207,11 @@ async function main() {
 
   if (dates.length > 1) {
     console.log(
-      `\n✅ Done: ${totalOk} fetched, ${totalSkip} skipped (${dates.length} total)`
+      `\n✅ Done: ${total.votes} vote(s), ${total.positions} position(s) over ` +
+        `${dates.length} date(s)`
     );
-  } else if (totalOk === 0) {
-    console.log(`\n✅ Done — roll-call votes already cached.`);
   }
+  return total;
 }
 
 /** Uncompressed size of a gzip file: the last 4 bytes are the size mod 2^32. */
@@ -275,7 +302,9 @@ async function staleDates() {
  * Process a single roll-call date.
  * @returns {'ok' | 'skip'}
  */
+
 async function processDate(date, force, reimportPositions = false) {
+  const stats = { votes: 0, positions: 0, corrected: 0 };
   // Construct identifier directly — pattern is always PV-10-YYYY-MM-DD-RCV
   const identifier = `PV-10-${date}-RCV`;
   const rcvDir = path.resolve(__dirname, "..", "data", "RCV");
@@ -310,8 +339,14 @@ async function processDate(date, force, reimportPositions = false) {
         force,
         // the counts can stay the same while the members behind them change
         position: reimportPositions,
+        // --corrections: only re-apply the <Intentions> blocks of the cached
+        // document, touching no result
+        correction: Boolean(argv.corrections),
       });
       if (result) {
+        stats.corrected = result.corrected || 0;
+        stats.votes += result.votes;
+        stats.positions += result.added;
         console.log(`   → ${result.votes} votes, ${result.added} positions`);
       }
     } catch (e) {
@@ -320,7 +355,7 @@ async function processDate(date, force, reimportPositions = false) {
   }
 
   console.log(`\n✅ Done — roll-call votes saved.`);
-  return cached ? "skip" : "ok";
+  return stats;
 }
 
 /** Download English RCV XML from doceo into data/RCV/. */
@@ -369,7 +404,7 @@ async function download(date, identifier, zipPath) {
  */
 async function run(options = {}) {
   Object.assign(argv, options);
-  await main();
+  return main();
 }
 
 module.exports = { run, main, argv };

@@ -34,7 +34,9 @@ const agenda = require("./agenda");
 const csvBuilder = require("../csv");
 const cards = require("../cards");
 const sqlRun = require("../sql/run");
+const gaps = require("../sql/gaps");
 const report = require("./report");
+const parties = require("./parties");
 const oeil = require("../ai/oeil");
 const split = require("../ai/split");
 const amendments = require("../ai/amendments");
@@ -46,10 +48,11 @@ const UA =
   "Chrome/120.0 Safari/537.36";
 
 const argv = minimist(process.argv.slice(2), {
-  boolean: ["help", "json", "sync", "forthcoming", "local"],
+  boolean: ["help", "json", "db", "sync", "forthcoming", "local", "force"],
   // a periodic run must not spend a fortune on summaries: at most 20 documents
   // per run, 0 to disable the AI pass entirely
-  default: { forthcoming: true, "ai-max-doc": "20" },
+  // `db` is what writes: --no-db turns the run back into a check
+  default: { db: true, forthcoming: true, "ai-max-doc": "20" },
   string: ["date", "ai-max-doc"],
   alias: { h: "help", n: "days" },
 });
@@ -59,7 +62,8 @@ if (argv.help) {
 Usage: node openapi/update.js [options]
 
 Says whether the RCV, ATT, VOT and MINUTES documents of the recent sittings are
-published, and whether this database already has them.
+published, imports the ones that are missing, then rebuilds the derived files.
+--no-db only looks, --local rebuilds from what is already here without a request.
 
   --days, -n N     how many of the most recent sitting dates to look at
                    (default 3, today included, never a future one)
@@ -68,10 +72,12 @@ published, and whether this database already has them.
   --no-forthcoming leave out the sittings that have not happened yet
   --ai-max-doc N   documents the AI pass may summarise after an import
                    (default 20; 0 disables it)
-  --sync           import what is new, then rebuild the CSVs and cards
+  --no-db          check only: do not import, do not rebuild anything
+  --force          rebuild the derived files even when nothing has changed
   --local          no network at all: the steps that read this database and the
                    documents already on disk (ai/attach, ai/split, ai/amendments
                    from the cache, csv, cards, majority) for the same dates
+  --sync           kept for the old scripts; importing is the default now
   --help, -h       this text
 `);
   process.exit(0);
@@ -271,9 +277,18 @@ function statusOf(doc, published, mine) {
   if (!doc.have) return "pub";
   if (!doc.have(mine)) return "new";
   // the EP republishes (French first, English later): a different size means our
-  // copy is not the document that is there now
+  // copy is not the document that is there now. Only the English one can be
+  // compared — without it the API's first language is another translation, and
+  // its size says nothing about ours (an all-languages sitting showed "new" for
+  // ever, re-imported on every run)
   const ours = doc.sizeOf ? doc.sizeOf(mine) : null;
-  if (ours && published.size && ours !== published.size) return "new";
+  if (
+    published.lang === "ENG" &&
+    ours &&
+    published.size &&
+    ours !== published.size
+  )
+    return "new";
   // and say so when the version we hold is not the English one
   if (published.lang && published.lang !== "ENG")
     // FRA -> fr, MUL -> mul: the language of the version we hold
@@ -283,15 +298,20 @@ function statusOf(doc, published, mine) {
   return "ok";
 }
 
+const DERIVED_STATE = path.join(__dirname, "..", "data", ".derived.json");
+
 const votPath = (date) =>
   path.join(__dirname, "..", "data", "VOT", `${date}.xml`);
 
 /** Run one importer, keeping the loop going when it throws. */
 async function step(name, fn) {
   try {
-    await fn();
+    // each importer reports what it did ({votes, positions, texts} …), or nothing
+    // when it had nothing to do: that is what decides the next step
+    return await fn();
   } catch (e) {
     console.warn(`   ⚠️  ${name}: ${e.message}`);
+    return null;
   }
 }
 
@@ -308,10 +328,17 @@ async function sync(rows) {
   // how a vote imported by hand stayed out of the CSVs and the cards.
   if (!dates.length) {
     console.log("\n→ nothing new to import");
-    await derive(rows.map((r) => r.date));
+    await derive(
+      rows.map((r) => r.date),
+      { force: argv.force }
+    );
     return [];
   }
   console.log(`\n→ importing ${dates.length} sitting(s): ${dates.join(" ")}\n`);
+
+  // what the import changed, so the aggregates are only rebuilt when a majority
+  // can have moved (a text never can)
+  const changed = { votes: 0, positions: 0, attended: 0, updated: 0 };
 
   for (const [i, date] of dates.entries()) {
     const row = rows.find((r) => r.date === date);
@@ -321,23 +348,37 @@ async function sync(rows) {
     await step("decisions", () => decisions.run({ date }));
     // "new" also covers a document that was republished (the EP adds the other
     // languages later), so force re-reads it instead of the cached copy
-    if (row.docs.RCV === "new")
-      await step("rcv", () => rcv.run({ _: [date], force: true }));
-    if (row.docs.ATT === "new")
-      await step("att", () => att.run({ _: [date], force: true }));
+    if (row.docs.RCV === "new") {
+      const r = await step("rcv", () => rcv.run({ _: [date], force: true }));
+      if (r) {
+        changed.votes += r.votes || 0;
+        changed.positions += r.positions || 0;
+      }
+    }
+    // <Intentions> corrections: they are in the document we already have, so this
+    // costs a local parse and nothing else
+    await step("rcv --corrections", () =>
+      rcv.run({ _: [date], corrections: true })
+    );
+    if (row.docs.ATT === "new") {
+      const r = await step("att", () => att.run({ _: [date], force: true }));
+      if (r) changed.attended += r.attended || 0;
+    }
     // VOT is the authority on how a vote was taken (ROLL_CALL vs ELECTRONICAL),
     // and decisions.js re-applies the API's ambiguous decision_method each run —
     // so vot-xml has to run again, not only when the document is new. Its XML is
     // cached after the first import, so this costs a local parse.
     if (row.docs.VOT === "new")
       await step("vot-xml", () => votXml.run({ _: [date], force: true }));
-    else if (fs.existsSync(votPath(date)))
-      await step("vot-xml", () => votXml.run({ _: [date] }));
+    else if (fs.existsSync(votPath(date))) {
+      const r = await step("vot-xml", () => votXml.run({ _: [date] }));
+      if (r) changed.updated += r.updated || 0;
+    }
     // the agenda's "planned" votes become "voted" once the roll-calls are in
     await step("agenda", () => agenda.run({ date }));
   }
 
-  await derive(dates);
+  await derive(dates, { force: argv.force, changed });
   return dates;
 }
 
@@ -346,34 +387,108 @@ async function sync(rows) {
  * only the steps that read our database and the documents already on disk: no
  * API status, no report backfill, no model call, no download.
  */
-async function derive(dates, { network = true } = {}) {
+/** What the derived files were last built from — four counts, 20 ms. */
+async function derivedState() {
+  const votes = Number((await db("rollcalls").max("id as m").first()).m || 0);
+  const texts = Number(
+    (await db("rollcall_texts").count("* as n").first()).n || 0
+  );
+  const positions = Number(
+    (await db("positions").count("* as n").first()).n || 0
+  );
+  const at =
+    (await db("rollcall_texts").max("updated_at as t").first()).t || "";
+  return { votes, texts, positions, at };
+}
+
+async function derive(dates, { network = true, force = false, changed } = {}) {
+  const before = await derivedState();
+  const state = JSON.stringify(before);
+  let previous = null;
+  try {
+    previous = JSON.parse(
+      fs.readFileSync(DERIVED_STATE, "utf8").trim() || "null"
+    );
+  } catch {
+    // a half-written marker is no marker: rebuild
+    previous = null;
+  }
+  if (!force && fs.existsSync(DERIVED_STATE)) {
+    if (fs.readFileSync(DERIVED_STATE, "utf8").trim() === state) {
+      console.log(
+        "\n→ nothing has changed since the last rebuild — derived files left alone " +
+          "(downloads and imports still ran; --force rebuilds anyway)"
+      );
+      return;
+    }
+  }
   console.log("\n→ derived files");
   // only now: the agenda of the next sittings, the report rows (and their
   // procedure/subjects), the CSVs, the cards of those dates and the SQL aggregates
+  // summaries for the reports that have none yet, at most ai-max-doc of them —
+  // shared with the amendment-summary step below
+  const aiMax = Number(lastOf(argv["ai-max-doc"]));
   if (!network) {
     console.log("   · agenda --upcoming, report.js, ai/oeil skipped (--local)");
   } else {
     await step("agenda --upcoming", () => agenda.run({ upcoming: true }));
     await step("report.js", () => report.run({}));
-    // summaries for the reports that have none yet, at most ai-max-doc of them
-    const aiMax = Number(lastOf(argv["ai-max-doc"]));
+    // --force is this script's flag (rebuild the derived files); the children read
+    // their own argv from the same command line, and --force there means
+    // "download and summarise again" — a 17-minute run for nothing
     if (aiMax > 0)
-      await step("ai/oeil", () => oeil.run({ "ai-max-doc": String(aiMax) }));
-    else console.log("   · ai/oeil skipped (--ai-max-doc 0)");
+      await step("ai/oeil", () =>
+        oeil.run({ "ai-max-doc": String(aiMax), force: false })
+      );
+    else console.log("   · documents/oeil skipped (--ai-max-doc 0)");
   }
   // a whole-text vote has no wording to extract: its text is the report summary
-  await step("ai/attach", () => attach.attachAll());
+  await step("ai/attach", () => attach.attachAll({ dates }));
   // the texts that come from the report's own document (paragraphs, recitals) and
   // from the amendment range documents — both cached locally after the import
-  await step("ai/split", () => split.run({}));
+  await step("ai/split", () => split.run({ dates, force: false }));
   // --local keeps to the cached range documents: nothing is downloaded
   await step("ai/amendments", () =>
-    amendments.run({ limit: network ? 20 : 0 })
+    amendments.run({ limit: network ? 20 : 0, dates, force: false })
+  );
+  // a provisional agreement or a block vote is 2,500+ chars of raw legalese:
+  // the same model writes a paragraph and three bullets instead
+  await step("ai/amendments --summary", () =>
+    oeil.run({ amendments: true, "ai-max-doc": String(aiMax), dates })
   );
   await step("csv.js", () => csvBuilder.run());
+  // the parties table is a mirror of the site's parties.csv, whose empty
+  // acronym/twitter/picture cells come from Wikidata — no API requests when
+  // there is no network, and nothing at all when the csv is already complete
+  await step("parties", () => parties.run({ wikidata: network }));
   for (const date of dates)
     await step(`cards ${date}`, () => cards.run({ date }));
-  await step("majority:csv", () => sqlRun.run());
+  // The aggregates are about majorities: a new vote, a new position or a new
+  // attendance list can move one, a text never can. The database says whether
+  // anything moved, even when this run did not do it (a hand-run importer, a
+  // step that failed halfway, a row fixed by hand).
+  const moved =
+    force ||
+    !previous ||
+    previous.votes !== before.votes ||
+    previous.positions !== before.positions ||
+    previous.attended !== before.attended ||
+    (changed &&
+      (changed.votes ||
+        changed.positions ||
+        changed.attended ||
+        changed.updated));
+  if (moved) {
+    await step("majority:csv", () => sqlRun.run());
+    // where each MEP was missing from the votes of these sittings. Scoped: one
+    // sitting is 60 ms, the whole term 3 s, and this runs after every import.
+    await step("gaps", () => gaps.run({ dates }));
+  } else
+    console.log(
+      "   · majority:csv skipped (no new vote, position or attendance)"
+    );
+  fs.mkdirSync(path.dirname(DERIVED_STATE), { recursive: true });
+  fs.writeFileSync(DERIVED_STATE, JSON.stringify(await derivedState()));
   console.log("\nnext: sh prod.sh (publishes the CSVs to ../10/data)");
 }
 
@@ -397,6 +512,7 @@ async function main() {
       dates.filter((d) => d <= new Date().toISOString().slice(0, 10)),
       {
         network: false,
+        force: argv.force,
       }
     );
     await db.destroy();
@@ -405,7 +521,13 @@ async function main() {
 
   const out = await readStatus(dates);
 
-  if (argv.sync) {
+  if (argv.json) {
+    console.log(JSON.stringify(out, null, 1));
+    await db.destroy();
+    return;
+  }
+
+  if (argv.db) {
     // what was found, then what was done — the table is the point of the check
     printStatus(out);
     const imported = await sync(out);
@@ -413,12 +535,6 @@ async function main() {
       console.log("\n→ after the import:");
       printStatus(await readStatus(imported));
     }
-    await db.destroy();
-    return;
-  }
-
-  if (argv.json) {
-    console.log(JSON.stringify(out, null, 1));
     await db.destroy();
     return;
   }
@@ -465,7 +581,8 @@ function printStatus(out) {
   const pending = out.filter((r) => Object.values(r.docs).includes("new"));
   if (pending.length)
     console.log(
-      `\n→ ${pending.length} sitting(s) with a document published but not imported: run ./update.sh`
+      `\n→ ${pending.length} sitting(s) with a document published but not imported:` +
+        ` run ./update.sh, or node openapi/update.js --sync for this check alone`
     );
   else
     console.log(

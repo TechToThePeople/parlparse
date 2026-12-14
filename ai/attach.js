@@ -43,6 +43,12 @@ function belongsTo(vote, reference) {
 /**
  * Write the summary on the votes of one reference. Returns the rows written.
  */
+/** --dates: only the votes of these sittings (openapi/update.js passes them). */
+function daysOnly(query, dates) {
+  if (!dates || !dates.length) return;
+  query.whereIn(db.raw("substr(date, 1, 10)"), dates);
+}
+
 async function attachReference(reference, summary) {
   const { url } =
     (await db("reports").where("reference", reference).first("url")) || {};
@@ -58,10 +64,20 @@ async function attachReference(reference, summary) {
 /**
  * Every summary we have, against every vote that should carry it.
  */
-async function attachAll() {
+async function attachAll({ dates = null } = {}) {
+  // the vote page wants the whole summary back: the headline and lead live in their
+  // own columns since the split, the bullets in `summary`
   const summaries = await db("reports")
     .whereNotNull("summary")
-    .select("reference", "summary", "url");
+    .select("reference", "summary", "headline", "lead", "url")
+    .then((rows) =>
+      rows.map((row) => ({
+        ...row,
+        summary: [row.headline, row.lead, row.summary]
+          .filter(Boolean)
+          .join("\n\n"),
+      }))
+    );
   const byRef = new Map(summaries.map((row) => [row.reference, row]));
   const references = [...byRef.keys()];
 
@@ -70,8 +86,8 @@ async function attachAll() {
   for (let i = 0; i < references.length; i += 400) {
     const chunk = references.slice(i, i + 400);
     const votes = await db("rollcalls")
-      .whereIn("ref", chunk)
-      .orWhereIn("doc_ref", chunk)
+      .where((q) => q.whereIn("ref", chunk).orWhereIn("doc_ref", chunk))
+      .modify(daysOnly, dates)
       .select("id", "name", "vote_type", "ref", "doc_ref");
     const bySummary = new Map();
     for (const vote of votes) {
@@ -94,7 +110,11 @@ async function attachAll() {
  * Insert the summary where it is missing, and only there.
  */
 async function write(votes, summary, url) {
-  const text = String(summary || "").trim();
+  // the file and reports.summary keep the `# title` / `## description` structure;
+  // a vote page renders line by line, so the markers would show as literal hashes
+  const text = String(summary || "")
+    .replace(/^#{1,6}\s+/gm, "")
+    .trim();
   if (!text || !votes.length) return 0;
   const ids = votes.map((vote) => vote.id);
   const existing = new Map(
