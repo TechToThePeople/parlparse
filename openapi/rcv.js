@@ -40,7 +40,9 @@ async function publishedXml(identifier) {
     const doc = (json.data || [json])[0] || {};
     const urls = [];
     for (const expression of doc.is_realized_by || []) {
-      if (!String(expression.id || "").endsWith("/en")) continue;
+      // /en is the English expression, but a sitting published in one language
+      // only is /mul (PV-10-2026-12-14-RCV): same XML, and the only copy there is
+      if (!/\/(en|mul)$/.test(String(expression.id || ""))) continue;
       for (const m of expression.is_embodied_by || []) {
         if (String(m.format || "").includes("XML") && m.is_exemplified_by)
           urls.push(
