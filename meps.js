@@ -183,14 +183,18 @@ async function importMEPs() {
     if (fixgroups[m.eugroup]) {
       m.eugroup = fixgroups[m.eugroup];
     }
-    if (found.eugroup != m.eugroup) {
+    // the party changes without the group (Piciermo: Partito Democratico →
+    // Spazio Pubblico in June 2026), so a group-only check left them behind
+    const foundParty =
+      found.party || (found.constituency && found.constituency.party) || "";
+    if (found.eugroup != m.eugroup || foundParty != (m.party || "")) {
       console.log(
-        "need to fix group",
+        "need to fix",
         m.ep_id,
         found.last_name,
-        m.eugroup,
+        `${m.eugroup} / ${m.party}`,
         "->",
-        found.eugroup
+        `${found.eugroup} / ${foundParty}`
       );
       found && (await mep.update(m.ep_id, found));
     }
