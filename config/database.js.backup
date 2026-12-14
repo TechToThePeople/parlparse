@@ -1,0 +1,33 @@
+module.exports = (param) => ({
+  defaultConnection: 'live',
+  _defaultConnection: 'live',
+  connections: {
+    mepwatch: {
+      connector: 'bookshelf',
+      settings: {
+        client: 'sqlite3',
+        connection: {
+		filename: param ? param.env('DATABASE_FILENAME', 'term10.db'): 'term10.db',
+        }
+      },
+      options: {
+        useNullAsDefault: true,
+      },
+    },
+    live: {
+      connector: 'bookshelf',
+      settings: {
+          client: 'pg',
+        database : 'greenvote',
+        username : 'greenvote',
+        password : 'nefw-orxa',
+
+  connection: 'postgres://greenvote:nefw-orxa@localhost:5432/greenvote'
+
+      },
+      options: {
+        useNullAsDefault: true,
+      },
+    },
+  },
+});

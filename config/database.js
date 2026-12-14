@@ -14,19 +14,5 @@ module.exports = () => ({
         useNullAsDefault: true,
       },
     },
-    live: {
-      connector: "bookshelf",
-      settings: {
-        client: "pg",
-        database: "greenvote",
-        username: "greenvote",
-        password: "nefw-orxa",
-
-        connection: "postgres://greenvote:nefw-orxa@localhost:5432/greenvote",
-      },
-      options: {
-        useNullAsDefault: true,
-      },
-    },
   },
 });
