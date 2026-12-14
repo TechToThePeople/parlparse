@@ -7,9 +7,12 @@
  * 14088 the cached documents hold).
  */
 
-const { describe, it } = require("node:test");
+const { describe, it, after } = require("node:test");
 const assert = require("node:assert");
 const { intentionMembers } = require("../../lib/rollcall");
+// lib/rollcall pulls in lib/db, whose knex pool keeps the test process alive
+const db = require("../../lib/db");
+after(() => db.destroy());
 
 const member = (persId, name) => ({ $: { PersId: String(persId) }, _: name });
 
