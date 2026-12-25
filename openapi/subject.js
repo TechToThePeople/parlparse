@@ -35,6 +35,7 @@
 const minimist = require("minimist");
 const db = require("../lib/db");
 const { fetchDocumentById } = require("./lib");
+const { decodeEntities } = require("../lib/html");
 
 const OEIL = "https://oeil.europarl.europa.eu/oeil/en/procedure-file";
 const UA =
@@ -106,11 +107,7 @@ function oeilSubjects(html) {
   return block[1]
     .split(/<br\s*\/?>/i)
     .map((line) =>
-      line
-        .replace(/<[^>]+>/g, "")
-        .replace(/&nbsp;/g, " ")
-        .replace(/&amp;/g, "&")
-        .replace(/&#39;/g, "'")
+      decodeEntities(line.replace(/<[^>]+>/g, ""))
         .replace(/\s+/g, " ")
         .trim()
     )
@@ -143,7 +140,7 @@ function prefLabel(rdf) {
   const en = rdf.match(
     /<skos:prefLabel[^>]*xml:lang="en"[^>]*>([\s\S]*?)<\/skos:prefLabel>/
   );
-  return en ? en[1].replace(/<[^>]+>/g, "").trim() : null;
+  return en ? decodeEntities(en[1].replace(/<[^>]+>/g, "").trim()) : null;
 }
 
 const stats = {
