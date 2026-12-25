@@ -26,3 +26,6 @@ term8/**/*.xml.zip
 
 # no sqlite database, anywhere
 *.db
+
+# full EuroVoc cache (generated download, imported by bin/importEurovoc.js)
+data/eurovoc

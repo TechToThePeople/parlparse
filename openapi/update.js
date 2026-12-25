@@ -34,6 +34,7 @@ const agenda = require("./agenda");
 const csvBuilder = require("../csv");
 const cards = require("../cards");
 const sqlRun = require("../sql/run");
+const { rebuildSearchIndexKnex } = require("../lib/search");
 const gaps = require("../sql/gaps");
 const report = require("./report");
 const parties = require("./parties");
@@ -487,6 +488,7 @@ async function derive(dates, { network = true, force = false, changed } = {}) {
     console.log(
       "   · majority:csv skipped (no new vote, position or attendance)"
     );
+  await step("search index", () => rebuildSearchIndexKnex(db));
   fs.mkdirSync(path.dirname(DERIVED_STATE), { recursive: true });
   fs.writeFileSync(DERIVED_STATE, JSON.stringify(await derivedState()));
   console.log("\nnext: sh prod.sh (publishes the CSVs to ../10/data)");

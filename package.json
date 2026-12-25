@@ -14,7 +14,11 @@
     "db:migrate:status": "knex migrate:list --knexfile knexfile.js",
     "db:migrate:rollback": "knex migrate:rollback --knexfile knexfile.js",
     "db:migrate:make": "knex migrate:make --knexfile knexfile.js",
-    "ai": "node ai/oeil.js"
+    "ai": "node ai/oeil.js",
+    "subjects": "node ai/subjects.js",
+    "search:index": "node ai/search.js",
+    "mcp": "node ai/mcp.js",
+    "eurovoc": "node bin/importEurovoc.js"
   },
   "author": "xavier dutoit",
   "license": "aGPL3",

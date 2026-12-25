@@ -677,6 +677,61 @@ it for about half of them.
 procedure that could not be read (429, timeout) is left unmarked and retried on
 the next run, so "publishes nothing" and "we could not look" never get confused.
 
+### Subject hierarchy (`subjects.parent`, `subject_parents`)
+
+`subjects.parent` is the canonical parent of each subject; `subject_parents`
+keeps every broader relation (EuroVoc is polyhierarchical). OEIL parents are
+derived from the dotted code in the migration (missing ancestor codes become
+stub rows with a null label). EuroVoc comes from the full SKOS thesaurus:
+
+```sh
+node bin/importEurovoc.js --force   # download once to data/eurovoc/eurovoc.json (gitignored)
+node bin/importEurovoc.js           # reuse the cache, populate subjects + parents
+```
+
+The full EuroVoc list is fetched from EU Vocabularies SPARQL, not the EP Open
+Data API (whose controlled vocabularies are only the `def/ep-*` schemes).
+
+## Per-vote subjects (`ai/subjects.js`, `rollcall_subjects`)
+
+A report carries the `oeil` subjects of its procedure; an amendment or split
+vote can be about something else entirely (a budget report, an amendment about
+abortion). Only `method = 'RCV'` votes are classified. `ai/subjects.js` asks TypeSafe Jev (`jev-1.16.0`, pinned) one Noul
+question per leaf `oeil` code (264 codes) with the vote text plus the report
+title/headline/lead/summary as state, probability ≥ 0.5 capped at 5. Votes whose
+primary (highest-probability) assigned leaf shares the report's top-level `oeil`
+chapter are `same` and store no rows (they inherit the report live); `different`
+votes (primary leaf in another chapter) store their assigned leaves and
+probability in `rollcall_subjects`. `main` votes are marked
+`inherited` with no model call. Needs `TYPESAFE_API_KEY` in `.env`.
+
+```sh
+node ai/subjects.js --dry --id 192795    # state + question count, no writes
+node ai/subjects.js --limit 50           # pilot, first 50 unchecked votes
+node ai/subjects.js --date 2026-05-20    # one sitting
+node ai/subjects.js --force              # redo checked votes
+```
+
+Effective subjects are exposed by the view `vote_subjects` (source `ai` or
+`report`), with `vote_subject_diff` for overlap counts.
+
+## MCP server (`ai/mcp.js`)
+
+A local read-only stdio MCP server over `data/term10.db`. It exposes typed tools
+(`search_text`, `get_vote`, `get_amendment`, `get_report`,
+`get_report_subjects`, `get_vote_subjects`, `get_mep_votes`,
+`compare_positions`) plus `query_sql` (SELECT/WITH only, 500-row cap), and a
+`mepwatch://schema` resource. Text search uses the SQLite FTS5 `search_index`
+table: run `node ai/search.js` after imports (the derived pipeline also rebuilds
+it in `openapi/update.js`).
+
+```json
+{ "command": "node", "args": ["/var/www/mepwatch/parlparse/ai/mcp.js"] }
+```
+
+Counts and positions come from SQL; prose comes from `search_text` and the
+records it points at. No embeddings yet.
+
 ## Where the text of a vote comes from (`rollcall_texts`)
 
 One row per vote (`rollcall` = `rollcalls.id`), with `kind` saying what the text

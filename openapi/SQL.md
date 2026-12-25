@@ -82,6 +82,10 @@ Individual roll-call vote items within a plenary sitting.
 | `split_requested_by` | varchar(100) | nullable | Group(s) that requested the split vote, from the VOT XML remarks |
 | `requested_source` | varchar(10) | nullable | `remarks` = `requested_by` is a real request from the VOT XML; `api` = it is the decisions API's `responsible_organization_label` (who tabled the amendment) |
 | `outcome` | varchar(20) | nullable | `ADOPTED`, `REJECTED`, `LAPSED`, `WITHDRAWN` — from the API `decision_outcome`; the only result for hand votes, which have no counts |
+| `subjects_checked_at` | datetime | nullable | when `ai/subjects.js` processed this vote (null = not processed yet) |
+| `subjects_status` | varchar(30) | nullable | `same` (inherits the report's `oeil` subjects), `different` (own rows in `rollcall_subjects`), `no_report_subjects`, `no_text`, `no_report`, `failed` |
+| `subjects_model` | varchar(255) | nullable | provenance: `jev-1.16.0\|input=text+title+headline+lead+summary\|noul-thr=0.5\|prompt=subjects-1`, or `inherited` for a `main` vote |
+| `subjects_confidence` | float | nullable | minimum Noul probability of the assigned subjects |
 | `created_by` / `updated_by` | integer | nullable | Strapi admin |
 | `created_at` / `updated_at` | datetime | nullable, default NOW | Timestamps |
 
@@ -282,10 +286,25 @@ same `ref` on the same day) and `final_vote` (the highest rollcall id): a point 
 | `scheme` | varchar(20) | not null | `oeil`, `dir-eu-legal-act`, `subject-matter`, `eurovoc` |
 | `code` | varchar(40) | not null | `8.70`, `016020`, `BUDG`, `5158` — unique with `scheme` |
 | `label` | varchar(255) | nullable | English `skos:prefLabel` |
+| `parent` | integer | nullable | canonical parent subject (`subject_parents` keeps every broader link; EuroVoc is polyhierarchical) |
 
 `procedure_subjects` joins `procedures.code` to `subjects.id` (primary key on the
 pair): a procedure has several subjects, and the same code can appear under two
 schemes with different meanings.
+
+**Views for vote subjects.** `report_subjects` is `reports.procedure` →
+`procedure_subjects` → `subjects` restricted to `scheme = 'oeil'`.
+`vote_subjects` gives the effective subjects of every vote: `source = 'ai'` rows
+from `rollcall_subjects` when the vote has its own, otherwise `source = 'report'`
+rows inherited live from its report. `vote_subject_diff` compares the two
+subtree-aware (`subjects_status`, `report_count`, `own_count`, `shared_count`,
+`new_count`, `relation = same | different | unknown | unprocessed`).
+
+`ai/subjects.js` fills the layer for `method = 'RCV'` votes with TypeSafe Jev (`jev-1.16.0`, one Noul
+question per 264 leaf `oeil` code, `rollcalls.ref` untouched). A vote is `same`
+when its primary (highest-probability) assigned leaf shares the top-level `oeil`
+chapter of a report subject; `different` stores its full assigned leaf set in
+`rollcall_subjects`; `main` votes are `inherited` without a model call. `ai/search.js` rebuilds `search_index`.
 
 ### `procedures`
 
@@ -317,7 +336,6 @@ Parliamentary reports referenced by roll-call votes.
 | `creator` | varchar(255) | nullable | Committee(s) responsible, or the political group(s) that tabled the report — comma-separated (`ECON, BUDG`, `ECR, Greens/EFA, Renew, S&D, EPP`); `0`/NULL when neither is known. Filled by `openapi/report.js`; exported to `text_tabled.csv` as `committee` |
 | `url` | varchar(255) | nullable | Document URL |
 | `raw` | text | nullable | Raw metadata |
-| `topic` | varchar(255) | nullable | Topic tag |
 | `term` | integer | nullable | Parliamentary term |
 
 **Relations:** `reports.reference` ← `rollcalls.ref` (loose string match)
@@ -333,8 +351,8 @@ Parliamentary reports referenced by roll-call votes.
 | `notes` | User notes on specific roll-calls |
 | `tags` | Tag names for categorising roll-calls |
 | `rollcalls_tags__tags_rollcalls` | Many-to-many join table |
-| `topics` | Topic definitions for reports |
-| `reports_topics__topics_reports` | Many-to-many join table |
+| `rollcall_subjects` | `(rollcall, subject, probability)` — the vote's own `oeil` leaves when `subjects_status = 'different'` or `'no_report_subjects'`; `same` votes store no rows |
+| `search_index` | SQLite FTS5 table over report summaries and `rollcall_texts` for `ai/mcp.js` `search_text` |
 
 ### Strapi Internal Tables
 
