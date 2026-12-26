@@ -21,7 +21,7 @@
  * page is there before the vote.
  *
  * Usage:
- *   node openapi/agenda.js --upcoming        next sittings (default 3 dates)
+ *   node openapi/agenda.js --upcoming        the next sitting session (all its days)
  *   node openapi/agenda.js --date 2026-11-24
  *   node openapi/agenda.js --all             every sitting of the term
  *   node openapi/agenda.js --minutes         also the sittings with no votes
@@ -53,7 +53,7 @@ Usage: node openapi/agenda.js [options]
   --today          today's sitting, or yesterday's if today has none; exits 3
                    when there is neither (update.sh uses that to stop early)
   --date <d>       one sitting (2026-11-24)
-  --upcoming       the next sittings (3 dates, or --limit N)
+  --upcoming       the next sitting session (all its days, or --limit N dates)
   --all            every sitting of the term
   --minutes        include the sittings that have minutes but no votes
   --force          re-fetch dates already stored
@@ -365,8 +365,22 @@ async function main() {
   else if (argv.all) dates = await meetingDates();
   else if (argv.upcoming) {
     const today = new Date().toISOString().slice(0, 10);
-    const all = await meetingDates();
-    dates = all.filter((d) => d >= today).slice(0, Number(argv.limit || 3));
+    const upcoming = (await meetingDates()).filter((d) => d >= today);
+    const limit = Number(argv.limit || 0);
+    if (limit > 0) {
+      dates = upcoming.slice(0, limit);
+    } else {
+      // default: every day of the next session (consecutive sitting dates),
+      // e.g. Mon-Thu, not just the first three days of the week
+      for (const d of upcoming) {
+        if (dates.length) {
+          const gap =
+            (Date.parse(d) - Date.parse(dates[dates.length - 1])) / 86400000;
+          if (gap > 1) break;
+        }
+        dates.push(d);
+      }
+    }
   } else if (argv.minutes) {
     // sittings the minutes mention but that no vote ever created a row for
     const json = await get("/documents", {
