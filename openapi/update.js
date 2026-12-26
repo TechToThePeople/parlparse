@@ -22,6 +22,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 const minimist = require("minimist");
 const db = require("../lib/db");
 // the importers are modules: run(options) does what their CLI does, in-process
@@ -38,6 +39,7 @@ const { rebuildSearchIndexKnex } = require("../lib/search");
 const gaps = require("../sql/gaps");
 const report = require("./report");
 const parties = require("./parties");
+const mepsSync = require("../meps");
 const oeil = require("../ai/oeil");
 const split = require("../ai/split");
 const amendments = require("../ai/amendments");
@@ -399,10 +401,31 @@ async function derivedState() {
   );
   const at =
     (await db("rollcall_texts").max("updated_at as t").first()).t || "";
-  return { votes, texts, positions, at };
+  const mepRows = await db("meps")
+    .select(
+      "ep_id",
+      "first_name",
+      "last_name",
+      "country",
+      "party",
+      "eugroup",
+      "start",
+      "end",
+      "birthdate",
+      "term"
+    )
+    .orderBy("ep_id");
+  const meps = crypto
+    .createHash("sha1")
+    .update(JSON.stringify(mepRows))
+    .digest("hex");
+  return { votes, texts, positions, at, meps };
 }
 
 async function derive(dates, { network = true, force = false, changed } = {}) {
+  // keep the MEP list in step with the upstream source before deciding whether
+  // the derived files changed (meps.csv is one of them)
+  await step("meps", () => mepsSync.run({ parties: false }));
   const before = await derivedState();
   const state = JSON.stringify(before);
   let previous = null;

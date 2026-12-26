@@ -624,6 +624,99 @@ async function ensureProposalReport(reference, title, url) {
   return null;
 }
 
+const UNHELD = /^(LAPSED|WITHDRAWN)$/i;
+
+/** "YYYY-MM-DD HH:MM:SS" -> seconds since midnight, or null. */
+function timeSeconds(value) {
+  const m = String(value || "").match(
+    /^\d{4}-\d{2}-\d{2} (\d{2}):(\d{2}):(\d{2})(?:\.\d+)?$/
+  );
+  if (!m) return null;
+  return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+}
+
+function formatTime(seconds) {
+  const s = Math.max(0, Math.min(86399, Math.round(seconds)));
+  const hh = String(Math.floor(s / 3600)).padStart(2, "0");
+  const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+  const ss = String(s % 60).padStart(2, "0");
+  return `${hh}:${mm}:${ss}`;
+}
+
+/**
+ * Interpolated clock times for the show-of-hands votes of one sitting.
+ *
+ * The VOT XML lists every voting in agenda order: `<vote>` blocks in document
+ * order and `listIndex` inside each block (it restarts at 0 per block). RCV and
+ * electronic votes carry a real timestamp; HAND votes only carry the time the
+ * minutes were generated. Between two consecutive real times, spread the hands
+ * equally (five-second steps before the first / after the last real time when
+ * there is only one bound). No schema change: the guessed time only goes into
+ * `rollcalls.date`, consumers that care can hide it for method = HAND.
+ */
+function computeHandTimes(ordered, dayRows, date) {
+  const known = new Map();
+  ordered.forEach((voting, index) => {
+    const attr = voting.$ || {};
+    const resultType = attr.resultType;
+    if (resultType !== "ROLL_CALL" && resultType !== "ELECTRONICAL") return;
+    if (UNHELD.test(String(attr.result || ""))) return;
+    const id = Number(attr.votingId);
+    const row = dayRows.get(id);
+    let seconds = null;
+    if (row && String(row.date || "").slice(0, 10) === date)
+      seconds = timeSeconds(row.date);
+    if (
+      seconds === null &&
+      attr.voteTimestamp &&
+      String(attr.voteTimestamp).slice(0, 10) === date
+    ) {
+      seconds = timeSeconds(
+        `${date} ${String(attr.voteTimestamp).slice(11, 19)}`
+      );
+    }
+    if (seconds !== null) known.set(index, seconds);
+  });
+
+  const isHand = (voting) => {
+    const attr = voting.$ || {};
+    if (attr.resultType !== "RAISE_HAND") return false;
+    if (UNHELD.test(String(attr.result || ""))) return false;
+    const row = dayRows.get(Number(attr.votingId));
+    return Boolean(row && row.method === "HAND");
+  };
+
+  const result = new Map();
+  const knownIdx = [...known.keys()];
+  const bounds = [-1, ...knownIdx, ordered.length];
+  for (let i = 0; i < bounds.length - 1; i++) {
+    const from = bounds[i];
+    const to = bounds[i + 1];
+    const prevTime = from >= 0 ? known.get(from) : null;
+    const nextTime = to < ordered.length ? known.get(to) : null;
+    const hands = [];
+    for (let j = from + 1; j < to; j++)
+      if (isHand(ordered[j])) hands.push(ordered[j]);
+    const n = hands.length;
+    if (!n) continue;
+    hands.forEach((voting, j) => {
+      let seconds = null;
+      if (prevTime !== null && nextTime !== null) {
+        const gap = nextTime - prevTime;
+        seconds = gap > 0 ? prevTime + ((j + 1) * gap) / (n + 1) : prevTime;
+      } else if (prevTime !== null) {
+        seconds = prevTime + 5 * (j + 1);
+      } else if (nextTime !== null) {
+        seconds = nextTime - 5 * (n - j);
+      }
+      if (seconds !== null) {
+        result.set(Number(voting.$.votingId), `${date} ${formatTime(seconds)}`);
+      }
+    });
+  }
+  return result;
+}
+
 async function processDate(date, stats) {
   // nothing to do for a day without votes (update.sh calls this every day)
   const dayVotes = await db("rollcalls")
@@ -648,6 +741,29 @@ async function processDate(date, stats) {
   const votes = (doc.file && doc.file.sitting && doc.file.sitting[0].votes
     ? doc.file.sitting[0].votes[0].vote
     : null) || [doc.file.sitting[0].votes[0].vote];
+
+  // sitting-wide order: <vote> blocks in XML order, listIndex within each block
+  const ordered = [];
+  for (const vote of votes) {
+    const votings =
+      (vote.votings && vote.votings[0] && vote.votings[0].voting) || [];
+    const sorted = [...votings].sort(
+      (a, b) =>
+        Number((a.$ && a.$.listIndex) || 0) -
+        Number((b.$ && b.$.listIndex) || 0)
+    );
+    for (const voting of sorted) {
+      if (Number(voting.$ && voting.$.votingId)) ordered.push(voting);
+    }
+  }
+  const dayRows = new Map(
+    (
+      await db("rollcalls")
+        .where("date", "like", `${date}%`)
+        .select("id", "date", "method")
+    ).map((r) => [r.id, r])
+  );
+  const handTimes = computeHandTimes(ordered, dayRows, date);
 
   for (const vote of votes) {
     const joint = jointReference(vote);
@@ -696,12 +812,18 @@ async function processDate(date, stats) {
       } else if (resultMethod && row.method !== resultMethod)
         update.method = resultMethod;
 
-      // A vote whose row carries only a date gets the time of its own timestamp
-      // — but only when that timestamp is on the sitting's day: for a show of
-      // hands it is the day the minutes were published (a July sitting stamped
-      // in October), and for a roll-call the row already has the RCV time.
+      // HAND times are interpolated from the surrounding RCV/ELECTRONIC times
+      // (computeHandTimes); the XML voteTimestamp is the minutes generation
+      // time, not a vote time. RCV/ELECTRONIC keep their own real timestamp.
       const stamp = voting.$ && voting.$.voteTimestamp;
-      if (stamp && !String(row.date).includes(":")) {
+      if (resultMethod === "HAND" && !unheld) {
+        const target = handTimes.get(id) || String(date).slice(0, 10);
+        if (row.date !== target) update.date = target;
+      } else if (
+        stamp &&
+        resultMethod !== "HAND" &&
+        !String(row.date).includes(":")
+      ) {
         const day = stamp.slice(0, 10);
         const time = stamp.slice(11, 19);
         if (
