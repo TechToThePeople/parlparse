@@ -75,7 +75,7 @@ async function download(url) {
 }
 
 const argv = minimist(process.argv.slice(2), {
-  boolean: ["dry", "force", "authors", "help"],
+  boolean: ["dry", "force", "authors", "redline", "help"],
   string: ["ref"],
   alias: { h: "help", n: "limit" },
 });
@@ -89,6 +89,7 @@ Usage: node ai/amendments.js [options]
   --dry        show what would be written
   --force      ignore the saved markdown and fetch the documents again
   --authors    only fill tabled_by from the cached amendment author lists
+  --redline    rebuild amendment text from cached markdown with *** and <strike>
   --help, -h
 `);
   process.exit(0);
@@ -253,10 +254,141 @@ async function amendmentDocuments(eli) {
     }));
 }
 
+/** Remove markdown formatting except tracked-change `***…***` spans. */
+function keepTracked(cell) {
+  const cleaned = String(cell || "")
+    .replace(/\[\[?\d+\]\]\(#[^)]*\)/g, "")
+    .replace(/<[^>]+>/g, " ");
+  return cleaned
+    .split(/(\*\*\*[\s\S]*?\*\*\*)/g)
+    .map((part) =>
+      part.startsWith("***")
+        ? part.replace(/\s+/g, " ")
+        : part.replace(/\*{2,}/g, "").replace(/\s+/g, " ")
+    )
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const cleanPlain = (cell) =>
+  keepTracked(cell).replace(/\*+/g, "").replace(/\s+/g, " ").trim();
+
+const tokenize = (text) =>
+  String(text || "").match(
+    /\s+|[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*|[^\s\p{L}\p{N}]/gu
+  ) || [];
+
+/** Word-level diff → text with deletions <strike> and insertions ***. */
+function redline(oldCell, newCell) {
+  const a = cleanPlain(oldCell);
+  const b = cleanPlain(newCell);
+  if (!a && !b) return "";
+  if (!a) return `***${b}***`;
+  if (!b) return `<strike>${a}</strike>`;
+  if (a === b) return b;
+  const ta = tokenize(a);
+  const tb = tokenize(b);
+  let start = 0;
+  while (start < ta.length && start < tb.length && ta[start] === tb[start])
+    start++;
+  let endA = ta.length;
+  let endB = tb.length;
+  while (endA > start && endB > start && ta[endA - 1] === tb[endB - 1]) {
+    endA--;
+    endB--;
+  }
+  const ma = ta.slice(start, endA);
+  const mb = tb.slice(start, endB);
+  const ops = [];
+  const push = (type, text) => {
+    if (!text) return;
+    const last = ops[ops.length - 1];
+    if (last && last.type === type) last.text += text;
+    else ops.push({ type, text });
+  };
+  for (let i = 0; i < start; i++) push("eq", ta[i]);
+  if (ma.length * mb.length <= 1000000) {
+    const n = ma.length;
+    const m = mb.length;
+    const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--)
+      for (let j = m - 1; j >= 0; j--)
+        dp[i][j] =
+          ma[i] === mb[j]
+            ? 1 + dp[i + 1][j + 1]
+            : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    let i = 0;
+    let j = 0;
+    while (i < n && j < m) {
+      if (ma[i] === mb[j]) {
+        push("eq", ma[i]);
+        i++;
+        j++;
+      } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+        push("del", ma[i++]);
+      } else {
+        push("ins", mb[j++]);
+      }
+    }
+    while (i < n) push("del", ma[i++]);
+    while (j < m) push("ins", mb[j++]);
+  } else {
+    if (ma.length) push("del", ma.join(""));
+    if (mb.length) push("ins", mb.join(""));
+  }
+  for (let i = endA; i < ta.length; i++) push("eq", ta[i]);
+  let out = "";
+  for (const op of ops) {
+    if (op.type === "eq") {
+      out += op.text;
+      continue;
+    }
+    const m = op.text.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    if (!m || !m[2]) {
+      out += op.text;
+    } else if (op.type === "del") {
+      out += `${m[1]}<strike>${m[2]}</strike>${m[3]}`;
+    } else {
+      out += `${m[1]}***${m[2]}***${m[3]}`;
+    }
+  }
+  let text = out.replace(/\s+/g, " ").trim();
+  // merge adjacent marked spans separated only by a space (the diff can split
+  // "Takes note of" into "Takes" + space + "note of" when the space matched)
+  let prev;
+  do {
+    prev = text;
+    text = text
+      .replace(
+        /\*\*\*([\s\S]*?)\*\*\*(\s+)\*\*\*([\s\S]*?)\*\*\*/g,
+        "***$1$2$3***"
+      )
+      .replace(
+        /<strike>([\s\S]*?)<\/strike>(\s+)<strike>([\s\S]*?)<\/strike>/g,
+        "<strike>$1$2$3</strike>"
+      );
+  } while (text !== prev);
+  return text;
+}
+
 function amendmentText(block) {
+  const { rows, twoColumns } = tableRows(block);
+  if (twoColumns) {
+    const out = [];
+    for (const { cells } of rows) {
+      if (cells.length < 2) {
+        const text = keepTracked(cells[0]);
+        if (text && !/^_+$/.test(text)) out.push(text);
+        continue;
+      }
+      const text = redline(cells[0], cells[cells.length - 1]);
+      if (text && !/^_+$/.test(text)) out.push(text);
+    }
+    return out.join(" ").replace(/\s+/g, " ").trim();
+  }
+
   const lines = block.split("\n");
-  // start after the header row's "| --- | --- |" separator: without it the
-  // column label ("Amendment") is glued to the first amendment's text
   const separator = lines.findIndex((l) => /^\|?[\s|:-]*-{3,}/.test(l));
   const header = lines.findIndex(
     (l) => /Text proposed by the Commission/i.test(l) && l.includes("|")
@@ -266,16 +398,12 @@ function amendmentText(block) {
   for (const line of lines.slice(start)) {
     if (line.includes("</Amend>")) break;
     if (!line.trim().startsWith("|")) continue;
-    // the amendment is the last column; the first is empty for new text, so
-    // dropping empty cells would shift every amendment into it
     const parts = line
       .split("|")
       .slice(1, -1)
       .map((c) => c.trim())
       .filter((c) => c && !/^-+$/.test(c));
     if (!parts.length) continue;
-    // a column-label row ("Joint motion for a resolution | Amendment") is not
-    // text: the layout table repeats one just before the real one
     if (
       parts.every((c) =>
         /^(amendment|text proposed by the (commission|council)|(joint )?motion for a resolution|proposal for (a )?(regulation|directive|decision)|council position)$/i.test(
@@ -284,11 +412,7 @@ function amendmentText(block) {
       )
     )
       continue;
-    const text = parts
-      .at(-1)
-      .replace(/\*{2,}/g, "")
-      .replace(/<[^>]+>/g, "")
-      .trim();
+    const text = keepTracked(parts.at(-1));
     if (text && !/^_+$/.test(text)) cells.push(text);
   }
   return cells.join(" ").replace(/\s+/g, " ").trim();
@@ -412,6 +536,43 @@ function groupsForAuthors(names, lookup) {
     counts.set(group, (counts.get(group) || 0) + 1);
   }
   return GROUP_ORDER.filter((group) => counts.has(group));
+}
+
+const stripCellLabel = (cell) =>
+  String(cell || "")
+    .replace(/\*+/g, "")
+    .replace(/_+/g, "")
+    .trim();
+
+const LABEL_CELL = /^(amendment|text proposed by (the )?(commission|council)|(joint )?motion for a resolution|proposal for (a )?(regulation|directive|decision)|council position|report|recommendation|opinion)$/i;
+
+/** Table rows of an amendment block, without separators or column headers. */
+function tableRows(block) {
+  const rows = [];
+  let header = null;
+  for (const line of block.split("\n")) {
+    if (!line.trim().startsWith("|")) continue;
+    if (/^\s*\|?[\s|:-]*-{3,}/.test(line)) continue;
+    const cells = line
+      .trim()
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map((c) => c.trim());
+    if (!cells.some(Boolean)) continue;
+    const labels = cells.map(stripCellLabel);
+    if (
+      !header &&
+      cells.length >= 2 &&
+      labels.some((c) => /^amendment$/i.test(c))
+    ) {
+      header = cells;
+      continue;
+    }
+    if (labels.every((c) => !c || LABEL_CELL.test(c))) continue;
+    rows.push({ cells, labels });
+  }
+  return { rows, twoColumns: Boolean(header) };
 }
 
 function parseAmendmentDocument(markdown) {
@@ -724,7 +885,102 @@ async function syncAmendmentAuthors(options = {}) {
   return { checked, updated };
 }
 
+/**
+ * Rebuild `rollcall_texts.text` for existing amendments from the cached
+ * markdown, so tracked insertions (***) and deletions (<strike>) are in the
+ * stored wording.
+ */
+async function syncAmendmentText(options = {}) {
+  const dry = options.dry !== undefined ? options.dry : argv.dry;
+  const ref = options.ref !== undefined ? options.ref : argv.ref;
+  const dayFilter = clause("r.date", options.dates || argv.dates);
+  const rows = await db.raw(
+    `SELECT r.id, r.ref, r.name, r.doc_ref, r.amendment_number, t.text
+       FROM rollcall_texts t
+       JOIN rollcalls r ON r.id = t.rollcall
+      WHERE t.kind = 'amendment' AND t.source = 'doceo'
+        ${ref ? "AND r.ref = ?" : ""}
+        ${dayFilter.sql}
+      ORDER BY r.date DESC, r.id DESC`,
+    [...(ref ? [ref] : []), ...dayFilter.bindings]
+  );
+  if (!rows.length) return { checked: 0, updated: 0 };
+  const byRef = new Map();
+  for (const row of rows) {
+    if (!isDocumentRef(row.ref || row.doc_ref)) continue;
+    if (!byRef.has(row.ref)) byRef.set(row.ref, []);
+    byRef.get(row.ref).push(row);
+  }
+  let updated = 0;
+  let checked = 0;
+  for (const [reference, votes] of byRef) {
+    const eli = eliId(reference);
+    if (!eli) continue;
+    const index = new Map();
+    for (const doc of cachedDocuments(eli)) {
+      try {
+        const amendments = parseAmendmentDocument(
+          fs.readFileSync(path.join(AMEND_DIR, `${doc.name}.md`), "utf8")
+        );
+        for (const [n, a] of amendments) if (!index.has(n)) index.set(n, a);
+      } catch {
+        // unreadable cache: leave the row alone
+      }
+    }
+    const local = reportMarkdown(reference);
+    if (fs.existsSync(local)) {
+      for (const [n, a] of parseAmendmentDocument(
+        fs.readFileSync(local, "utf8")
+      ))
+        if (!index.has(n)) index.set(n, a);
+    }
+    if (!index.size) continue;
+    for (const vote of votes) {
+      checked++;
+      const keys = amendmentKeys(vote);
+      const found = keys
+        .map(
+          (k) =>
+            index.get(Number(String(k).replace(/[A-Z]+$/, ""))) ||
+            index.get(Number(k))
+        )
+        .filter(Boolean);
+      if (!found.length) continue;
+      let text = toRules(found.map((f) => f.text).join(" / "));
+      if (text.length > 4000)
+        text = text.slice(0, text.lastIndexOf(" ", 4000)) + " …";
+      if (text === (vote.text || "")) continue;
+      if (dry) {
+        console.log(
+          `   ${vote.id} Am ${keys.join("+")}: ${text.slice(0, 90)}…`
+        );
+      } else {
+        await db("rollcall_texts").where("rollcall", vote.id).update({
+          text,
+          chars: text.length,
+          updated_at: new Date().toISOString(),
+        });
+      }
+      updated++;
+    }
+  }
+  return { checked, updated };
+}
+
 async function main() {
+  if (argv.redline) {
+    const result = await syncAmendmentText({
+      dry: argv.dry,
+      ref: argv.ref,
+      dates: argv.dates,
+    });
+    console.log(
+      `\n${result.updated} redline text ${
+        argv.dry ? "would be " : ""
+      }updated ` + `from ${result.checked} amendment(s)`
+    );
+    return;
+  }
   if (argv.authors) {
     const result = await syncAmendmentAuthors({
       dry: argv.dry,
@@ -801,6 +1057,17 @@ ${result.updated} tabled_by ${argv.dry ? "would be " : ""}updated ` +
         argv.dry ? "would be " : ""
       }updated ` + `from amendment author lists`
     );
+  const redlineResult = await syncAmendmentText({
+    dry: argv.dry,
+    ref: argv.ref,
+    dates: argv.dates,
+  });
+  if (redlineResult.updated)
+    console.log(
+      `${redlineResult.updated} redline text ${
+        argv.dry ? "would be " : ""
+      }updated ` + `from cached amendment markdown`
+    );
   const [left] = await db.raw(
     `SELECT count(*) AS n FROM rollcalls
       WHERE amendment_status IS NULL AND amendment_attempts >= ${MAX_ATTEMPTS}
@@ -829,6 +1096,7 @@ module.exports = {
   main,
   argv,
   syncAmendmentAuthors,
+  syncAmendmentText,
   parseAmendmentDocument,
 };
 
