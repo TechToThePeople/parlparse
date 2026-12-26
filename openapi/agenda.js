@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-env node, es2021 */
 /**
  * The agenda of a sitting — what will be voted, and what was.
  *
@@ -31,6 +32,8 @@
  */
 "use strict";
 
+const fs = require("fs");
+const path = require("path");
 const minimist = require("minimist");
 const db = require("../lib/db");
 const { apiFetch } = require("./lib");
@@ -302,17 +305,36 @@ async function processDate(date, source) {
  * first and its parliamentary-term filter does not narrow it down, so ask year by
  * year (2024 onwards is this term).
  */
+function fallbackCalendarDates() {
+  try {
+    const file = path.resolve(__dirname, "..", "data", "plenary-calendar.json");
+    return (JSON.parse(fs.readFileSync(file, "utf8")).dates || []).filter((d) =>
+      /^\d{4}-\d{2}-\d{2}$/.test(d)
+    );
+  } catch {
+    return [];
+  }
+}
+
 async function meetingDates() {
   const thisYear = new Date().getFullYear();
   const dates = [];
+  const fallback = fallbackCalendarDates();
   for (let year = 2024; year <= thisYear + 1; year++) {
     const json = await get("/meetings", { year, limit: 500 });
     await sleep(300);
+    const fromApi = [];
     for (const m of (json && json.data) || []) {
       const found = String(m.activity_id || m.id || "").match(
         /(\d{4}-\d{2}-\d{2})/
       );
-      if (found) dates.push(found[1]);
+      if (found) fromApi.push(found[1]);
+    }
+    if (fromApi.length) dates.push(...fromApi);
+    else {
+      // the Open Data API publishes a year's meetings late (2027 was still
+      // 204 in December 2026): fall back to the adopted EP calendar
+      dates.push(...fallback.filter((d) => d.startsWith(`${year}-`)));
     }
   }
   return [...new Set(dates)].sort();
