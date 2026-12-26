@@ -93,9 +93,11 @@ Usage: node ai/amendments.js [options]
   process.exit(0);
 }
 
-/** A10-0271/2026 → A-10-2026-0271 */
+/** A10-0271/2026 → A-10-2026-0271; /REV suffixes are not part of the ELI id */
 function eliId(reference) {
-  const m = String(reference).match(/^(RC-)?([AB])(\d+)-(\d+)\/(\d{4})$/);
+  const m = String(reference)
+    .replace(/\/REV\d+$/, "")
+    .match(/^(RC-)?([ABC])(\d+)-(\d+)\/(\d{4})$/);
   if (!m) return null;
   return m[1]
     ? `RC-${m[3]}-${m[5]}-${m[4]}`
