@@ -75,7 +75,7 @@ async function download(url) {
 }
 
 const argv = minimist(process.argv.slice(2), {
-  boolean: ["dry", "force", "help"],
+  boolean: ["dry", "force", "authors", "help"],
   string: ["ref"],
   alias: { h: "help", n: "limit" },
 });
@@ -88,6 +88,7 @@ Usage: node ai/amendments.js [options]
   --limit, -n  stop after N reports
   --dry        show what would be written
   --force      ignore the saved markdown and fetch the documents again
+  --authors    only fill tabled_by from the cached amendment author lists
   --help, -h
 `);
   process.exit(0);
@@ -339,6 +340,80 @@ function wholeTextAmendment(block) {
  * the per-amendment documents wrap each block in <Amend>…<NumAm>N</NumAm>, the
  * big "AMENDMENTS 001-332" ones just head each block with "Amendment 1".
  */
+const GROUP_ORDER = [
+  "The Left",
+  "Greens/EFA",
+  "S&D",
+  "Renew",
+  "EPP",
+  "ECR",
+  "Patriots",
+  "ESN",
+  "NA",
+];
+
+const GROUP_ALIAS = {
+  "GUE/NGL": "The Left",
+  "Verts/ALE": "Greens/EFA",
+  PPE: "EPP",
+  PfE: "Patriots",
+  PATRIOTS: "Patriots",
+  NI: "NA",
+};
+
+const canonicalGroup = (group) => GROUP_ALIAS[group] || group;
+
+/** Names in <RepeatBlock-By> blocks: <Members>a, b, c</Members>. */
+function amendmentAuthors(block) {
+  const names = [];
+  for (const m of block.matchAll(/<Members>([\s\S]*?)<\/Members>/g)) {
+    for (const name of m[1].split(",")) {
+      const n = name.trim();
+      if (n && !names.includes(n)) names.push(n);
+    }
+  }
+  return names;
+}
+
+const nameKey = (value) =>
+  String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+/** Name -> canonical group for the MEPs whose names resolve unambiguously. */
+function buildGroupLookup(rows) {
+  const map = new Map();
+  for (const row of rows) {
+    const group = canonicalGroup(row.eugroup);
+    if (!GROUP_ORDER.includes(group)) continue;
+    const keys = new Set();
+    if (row.first_name || row.last_name) {
+      keys.add(nameKey(`${row.first_name || ""} ${row.last_name || ""}`));
+      keys.add(nameKey(`${row.last_name || ""} ${row.first_name || ""}`));
+    }
+    if (row.name) keys.add(nameKey(row.name));
+    for (const key of keys) {
+      if (!key) continue;
+      if (!map.has(key)) map.set(key, group);
+      else if (map.get(key) !== group) map.set(key, null); // ambiguous
+    }
+  }
+  return map;
+}
+
+function groupsForAuthors(names, lookup) {
+  const counts = new Map();
+  for (const name of names) {
+    const group = lookup.get(nameKey(name));
+    if (!group) continue;
+    counts.set(group, (counts.get(group) || 0) + 1);
+  }
+  return GROUP_ORDER.filter((group) => counts.has(group));
+}
+
 function parseAmendmentDocument(markdown) {
   const amendments = new Map();
 
@@ -350,6 +425,7 @@ function parseAmendmentDocument(markdown) {
     amendments.set(Number(num[1]), {
       article: amendmentTarget(block),
       text,
+      authors: amendmentAuthors(block),
     });
   }
 
@@ -360,7 +436,11 @@ function parseAmendmentDocument(markdown) {
     const block = parts[i + 1] || "";
     const text = amendmentText(block) || wholeTextAmendment(block);
     if (!text) continue;
-    amendments.set(n, { article: amendmentTarget(block), text });
+    amendments.set(n, {
+      article: amendmentTarget(block),
+      text,
+      authors: amendmentAuthors(block),
+    });
   }
   return amendments;
 }
@@ -551,7 +631,113 @@ async function processReport(reference, votes) {
   }
 }
 
+/**
+ * Fill `rollcalls.tabled_by` for amendments authored by "Members": the VOT XML
+ * only says Members, while the cached amendment documents carry the individual
+ * author names; resolve them to their MEP group and keep the distinct groups in
+ * display order. `requested_by` is left alone (the remark names only Members).
+ */
+async function syncAmendmentAuthors(options = {}) {
+  const dry = options.dry !== undefined ? options.dry : argv.dry;
+  const ref = options.ref !== undefined ? options.ref : argv.ref;
+  const dayFilter = clause("r.date", options.dates || argv.dates);
+  const rows = await db.raw(
+    `SELECT r.id, r.ref, r.name, r.doc_ref, r.amendment_number,
+            r.requested_by, r.tabled_by
+       FROM rollcalls r
+      WHERE (r.requested_by LIKE '%Members%' OR r.tabled_by LIKE '%Members%')
+        AND (r.tabled_by IS NULL OR r.tabled_by = '')
+        ${ref ? "AND r.ref = ?" : ""}
+        ${dayFilter.sql}
+      ORDER BY r.date DESC, r.id DESC`,
+    [...(ref ? [ref] : []), ...dayFilter.bindings]
+  );
+  if (!rows.length) return { checked: 0, updated: 0 };
+
+  const lookup = buildGroupLookup(
+    await db("meps").select(
+      "ep_id",
+      "first_name",
+      "last_name",
+      "name",
+      "party",
+      "eugroup"
+    )
+  );
+  const byRef = new Map();
+  for (const row of rows) {
+    if (!isDocumentRef(row.ref || row.doc_ref)) continue;
+    if (!byRef.has(row.ref)) byRef.set(row.ref, []);
+    byRef.get(row.ref).push(row);
+  }
+
+  let updated = 0;
+  let checked = 0;
+  for (const [reference, votes] of byRef) {
+    const eli = eliId(reference);
+    if (!eli) continue;
+    const index = new Map();
+    const docs = cachedDocuments(eli);
+    for (const doc of docs) {
+      try {
+        const amendments = parseAmendmentDocument(
+          fs.readFileSync(path.join(AMEND_DIR, `${doc.name}.md`), "utf8")
+        );
+        for (const [n, a] of amendments)
+          if (!index.has(n) && a.authors && a.authors.length) index.set(n, a);
+      } catch {
+        // unreadable cache: leave the row alone
+      }
+    }
+    const local = reportMarkdown(reference);
+    if (fs.existsSync(local)) {
+      for (const [n, a] of parseAmendmentDocument(
+        fs.readFileSync(local, "utf8")
+      ))
+        if (!index.has(n) && a.authors && a.authors.length) index.set(n, a);
+    }
+    if (!index.size) continue;
+
+    for (const vote of votes) {
+      checked++;
+      const keys = amendmentKeys(vote);
+      const found = keys
+        .map(
+          (k) =>
+            index.get(Number(String(k).replace(/[A-Z]+$/, ""))) ||
+            index.get(Number(k))
+        )
+        .filter(Boolean);
+      if (!found.length) continue;
+      const names = [...new Set(found.flatMap((a) => a.authors || []))];
+      const groups = groupsForAuthors(names, lookup);
+      if (!groups.length) continue;
+      const value = groups.join(", ").slice(0, 255);
+      if (dry) {
+        console.log(`   ${vote.id} Am ${keys.join("+")}: ${value}`);
+      } else {
+        await db("rollcalls").where("id", vote.id).update({ tabled_by: value });
+      }
+      updated++;
+    }
+  }
+  return { checked, updated };
+}
+
 async function main() {
+  if (argv.authors) {
+    const result = await syncAmendmentAuthors({
+      dry: argv.dry,
+      ref: argv.ref,
+      dates: argv.dates,
+    });
+    console.log(
+      `
+${result.updated} tabled_by ${argv.dry ? "would be " : ""}updated ` +
+        `from ${result.checked} Members vote(s)`
+    );
+    return;
+  }
   const dayFilter = clause("r.date", argv.dates);
   const rows = await db.raw(
     `SELECT r.id, r.ref, r.name, r.doc_ref, r.amendment_number
@@ -604,6 +790,17 @@ async function main() {
       `is not in those documents, ${stats.failed} failure(s), ` +
       `${stats.parked} parked as unpublished`
   );
+  const authorResult = await syncAmendmentAuthors({
+    dry: argv.dry,
+    ref: argv.ref,
+    dates: argv.dates,
+  });
+  if (authorResult.updated)
+    console.log(
+      `${authorResult.updated} tabled_by ${
+        argv.dry ? "would be " : ""
+      }updated ` + `from amendment author lists`
+    );
   const [left] = await db.raw(
     `SELECT count(*) AS n FROM rollcalls
       WHERE amendment_status IS NULL AND amendment_attempts >= ${MAX_ATTEMPTS}
@@ -627,7 +824,13 @@ async function run(options = {}) {
   await main();
 }
 
-module.exports = { run, main, argv };
+module.exports = {
+  run,
+  main,
+  argv,
+  syncAmendmentAuthors,
+  parseAmendmentDocument,
+};
 
 if (require.main === module) {
   run()
